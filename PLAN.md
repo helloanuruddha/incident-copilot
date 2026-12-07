@@ -167,14 +167,14 @@ Each phase ends with something working and deployed. If behind schedule, cut sco
 
 ### Phase 1: skeleton, deployed
 
-- [ ] Repo, `pyproject.toml` (`uv`, Python 3.12), ruff + mypy + pytest, Makefile
-- [ ] FastAPI app with `/health` and settings from env vars
-- [ ] Dockerfile (Python slim image, non-root user, `uvicorn` entrypoint)
-- [ ] `.env.example`, `.gitignore` (incl. `chroma_db/`, `.env`)
-- [ ] GitHub Actions: lint and test on pull requests
-- [ ] GCP: Artifact Registry, Cloud Run service, WIF, budget alert
+- [x] Repo, `pyproject.toml` (`uv`, Python 3.12), ruff + mypy + pytest, Makefile
+- [x] FastAPI app with `/health` and settings from env vars
+- [x] Dockerfile (Python slim image, non-root user, `uvicorn` entrypoint)
+- [x] `.env.example`, `.gitignore` (incl. `chroma_db/`, `.env`)
+- [x] GitHub Actions: lint and test on pull requests
+- [x] GCP: Artifact Registry, Cloud Run service, WIF, budget alert
 - [ ] Deploy pipeline on merge to `main`; `/health` live on Cloud Run
-- [ ] Write 8–10 sample runbooks and 5 past incident notes (Markdown) for 3–4 fictional services
+- [x] Write 8–10 sample runbooks and 5 past incident notes (Markdown) for 3–4 fictional services
       (e.g. payments, checkout, auth, notifications)
 
 ### Phase 2: retrieval and answers
