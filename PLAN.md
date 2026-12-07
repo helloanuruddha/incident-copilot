@@ -62,8 +62,9 @@ Engineer (web page at / or CLI)
   ```python
   class VectorStore(Protocol):
       def add(self, chunks: list[Chunk]) -> None: ...
-      def search(self, query_embedding: list[float], k: int = 5,
-                 filters: dict | None = None) -> list[Hit]: ...
+      def search(
+          self, query_embedding: list[float], k: int = 5, filters: dict | None = None
+      ) -> list[Hit]: ...
   ```
   `ChromaStore` is the implementation now; `PgVectorStore` is an optional stretch goal.
 - **Chroma on Cloud Run:** Chroma only stores data in its own SQLite files (it cannot use Cloud
