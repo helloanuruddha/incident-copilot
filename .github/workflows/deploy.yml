@@ -15,6 +15,9 @@ concurrency:
 
 env:
   SERVICE: incident-copilot
+  # Secret Manager secret holding the OpenAI key for the running app. Only the runtime SA can
+  # read it; the deployer only references it by name and never sees the value.
+  OPENAI_SECRET: openai-api-key
   IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/incident-copilot/api:${{ github.sha }}
 
 jobs:
@@ -32,8 +35,10 @@ jobs:
           uv sync --frozen
           make lint test
 
-      # Phase 2: build the Chroma index here (scripts/ingest.py with OPENAI_API_KEY secret)
-      # so the Dockerfile can copy it into the image.
+      # Phase 2: build the Chroma index here, before `docker build`, so the image needs no secret:
+      #   env: OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   (this step only)
+      #   run: uv run python scripts/ingest.py
+      # The Dockerfile then copies the built chroma_db/ into the image.
 
       - id: auth
         uses: google-github-actions/auth@v2
@@ -60,6 +65,7 @@ jobs:
             --max-instances 2 \
             --memory 512Mi \
             --set-env-vars "ENVIRONMENT=cloud,APP_VERSION=${{ github.sha }}" \
+            --set-secrets "OPENAI_API_KEY=${OPENAI_SECRET}:latest" \
             --quiet
 
       - name: Smoke test /health
