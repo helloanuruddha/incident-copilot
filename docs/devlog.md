@@ -2,3 +2,4 @@
 
 - 2026-12-07: Plan finalised (OpenAI + LangChain/LangGraph, own RAG, Chroma baked into image). Phase 1 skeleton: uv, FastAPI `/health`, ruff/mypy/pytest, Dockerfile, CI. Learned: Chroma can't use Cloud SQL, so copy the baked index to /tmp at startup.
 - 2026-12-07: First deploy live on Cloud Run (/health OK). WIF provider restricted to main. Learned: stacked PRs merge into their base branch, not main — retarget before merging.
+- 2026-12-07: Phase 2 design agreed (hybrid router, multi-query + RRF, own BM25, RankGPT, CRAG-lite). Part (a): front matter parsing + heading-aware chunking (53 chunks). Learned: YAML parses tags like 401 as int — validate and coerce front matter.
