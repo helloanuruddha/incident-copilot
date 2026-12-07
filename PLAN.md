@@ -173,7 +173,7 @@ Each phase ends with something working and deployed. If behind schedule, cut sco
 - [x] `.env.example`, `.gitignore` (incl. `chroma_db/`, `.env`)
 - [x] GitHub Actions: lint and test on pull requests
 - [x] GCP: Artifact Registry, Cloud Run service, WIF, budget alert
-- [ ] Deploy pipeline on merge to `main`; `/health` live on Cloud Run
+- [x] Deploy pipeline on merge to `main`; `/health` live on Cloud Run
 - [x] Write 8–10 sample runbooks and 5 past incident notes (Markdown) for 3–4 fictional services
       (e.g. payments, checkout, auth, notifications)
 
