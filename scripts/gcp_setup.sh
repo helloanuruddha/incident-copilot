@@ -2,7 +2,11 @@
 # One-time GCP setup for incident-copilot. Safe to re-run (existing resources are skipped).
 #
 # Creates: required APIs, Artifact Registry repo, runtime + deployer service accounts,
-# Workload Identity Federation (GitHub OIDC -> deployer SA), and a budget alert.
+# Workload Identity Federation (GitHub OIDC -> deployer SA, main branch only), the
+# Secret Manager secret for the OpenAI key (runtime SA can read it), and a budget alert.
+#
+# The secret VALUE is never set by this script. Add it yourself (paste, then Ctrl+D):
+#   gcloud secrets versions add openai-api-key --data-file=-
 #
 # Usage: PROJECT_ID=... [REGION=asia-south1] [GITHUB_REPO=owner/name] [BUDGET=50] scripts/gcp_setup.sh
 set -euo pipefail
@@ -17,6 +21,7 @@ RUNTIME_SA="incident-copilot-run"
 DEPLOYER_SA="github-deployer"
 POOL="github"
 PROVIDER="github-oidc"
+OPENAI_SECRET="openai-api-key"
 
 gc() { gcloud --project "$PROJECT_ID" --quiet "$@"; }
 exists() { "$@" >/dev/null 2>&1; }
@@ -28,7 +33,7 @@ DEPLOYER_EMAIL="${DEPLOYER_SA}@${PROJECT_ID}.iam.gserviceaccount.com"
 echo "==> Enabling APIs"
 gc services enable run.googleapis.com artifactregistry.googleapis.com iam.googleapis.com \
   iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com \
-  billingbudgets.googleapis.com cloudbilling.googleapis.com
+  billingbudgets.googleapis.com cloudbilling.googleapis.com secretmanager.googleapis.com
 
 echo "==> Artifact Registry repo"
 exists gc artifacts repositories describe "$AR_REPO" --location "$REGION" ||
@@ -53,19 +58,37 @@ gc iam service-accounts add-iam-policy-binding "$RUNTIME_EMAIL" \
   --member "serviceAccount:${DEPLOYER_EMAIL}" --role roles/iam.serviceAccountUser >/dev/null
 
 echo "==> Workload Identity Federation"
+# Only workflows from this repo, running on main, may get a token.
+WIF_CONDITION="assertion.repository == '${GITHUB_REPO}' && assertion.ref == 'refs/heads/main'"
 exists gc iam workload-identity-pools describe "$POOL" --location global ||
   gc iam workload-identity-pools create "$POOL" --location global --display-name "GitHub Actions"
-exists gc iam workload-identity-pools providers describe "$PROVIDER" --location global \
-  --workload-identity-pool "$POOL" ||
+if exists gc iam workload-identity-pools providers describe "$PROVIDER" --location global \
+  --workload-identity-pool "$POOL"; then
+  # Keep the condition in sync on re-runs.
+  gc iam workload-identity-pools providers update-oidc "$PROVIDER" --location global \
+    --workload-identity-pool "$POOL" --attribute-condition "$WIF_CONDITION" >/dev/null
+else
   gc iam workload-identity-pools providers create-oidc "$PROVIDER" --location global \
     --workload-identity-pool "$POOL" --display-name "GitHub OIDC" \
     --issuer-uri "https://token.actions.githubusercontent.com" \
     --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-    --attribute-condition "assertion.repository == '${GITHUB_REPO}'"
+    --attribute-condition "$WIF_CONDITION"
+fi
 gc iam service-accounts add-iam-policy-binding "$DEPLOYER_EMAIL" \
   --role roles/iam.workloadIdentityUser \
   --member "principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL}/attribute.repository/${GITHUB_REPO}" \
   >/dev/null
+
+echo "==> Secret Manager (${OPENAI_SECRET})"
+exists gc secrets describe "$OPENAI_SECRET" ||
+  gc secrets create "$OPENAI_SECRET" --replication-policy automatic
+# Only the runtime SA can read the value; the deployer just references the secret by name.
+gc secrets add-iam-policy-binding "$OPENAI_SECRET" --member "serviceAccount:${RUNTIME_EMAIL}" \
+  --role roles/secretmanager.secretAccessor --condition None >/dev/null
+if [[ -z "$(gcloud secrets versions list "$OPENAI_SECRET" --project "$PROJECT_ID" \
+  --filter state=ENABLED --format 'value(name)' 2>/dev/null)" ]]; then
+  echo "    No enabled version yet. Add the key: gcloud secrets versions add ${OPENAI_SECRET} --data-file=-"
+fi
 
 echo "==> Budget alert (${BUDGET} USD)"
 BILLING_ACCOUNT="$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingAccountName)' | sed 's|billingAccounts/||')"

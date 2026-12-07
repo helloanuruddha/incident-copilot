@@ -143,10 +143,19 @@ incident-copilot/
 - **On pull request:** lint, type check, unit tests.
 - **On merge to `main`:** run `scripts/ingest.py` (OpenAI key from GitHub secrets) → build Docker
   image with the index inside → push to Artifact Registry → deploy to Cloud Run.
-- **Auth to GCP:** Workload Identity Federation (no service-account key stored in GitHub).
+- **Auth to GCP:** Workload Identity Federation (no service-account key stored in GitHub). The
+  WIF provider only accepts this repo on `refs/heads/main`.
 - **Manual workflow:** run the eval suite, commit scores to `evals/results/`.
-- **Secrets / variables:** `OPENAI_API_KEY` (secret); `GCP_PROJECT_ID`, `GCP_REGION`,
-  WIF provider and service account (variables).
+- **Secrets / variables:** `OPENAI_API_KEY` (GitHub secret, used only by the ingest step);
+  `GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`, `GCP_RUNTIME_SA` (variables).
+- **OpenAI key at runtime:** stored in **Secret Manager** (`openai-api-key`) and passed to Cloud Run
+  with `--set-secrets OPENAI_API_KEY=openai-api-key:latest`. Only the runtime service account
+  (`incident-copilot-run`) can read it; the deployer only references it by name. The key is never
+  a plain env var in the service config and never in the Docker image. One key is used for both
+  CI ingest and runtime; revoke it after testing.
+- **Service accounts:** `github-deployer` (deploys; Cloud Run Admin, Artifact Registry Writer,
+  may act as the runtime SA only) and `incident-copilot-run` (runs the app; Logs Writer, Secret
+  Accessor on `openai-api-key` only). Setup is scripted in `scripts/gcp_setup.sh`.
 
 ## Observability
 
