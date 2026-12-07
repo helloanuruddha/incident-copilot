@@ -84,6 +84,61 @@ Engineer (web page at / or CLI)
   then the Dockerfile copies the built `chroma_db/` into the image. The API key never enters the
   Docker build or the image.
 
+## RAG design (Phase 2)
+
+The corpus is small (14 docs, ~100 chunks), structured (front matter: `service`, `type`, `tags`)
+and full of exact terms (`PoolTimeoutError`, `INC-2026-031`), while questions are vague symptoms.
+So the design leans on routing, metadata filters, hybrid search and query rewriting. Every step
+can be switched off in settings, and the evals measure what each one adds.
+
+```
+question
+ ① Router (hybrid)  — semantic router first; LLM logical routing only when it is unsure
+      confident out-of-scope ──► refuse (no LLM call)
+ ② Query plan       — ONE LLM call, structured output: service, doc types, intent,
+                      in_scope (used when ① was unsure), 3 rewrites
+ ③ Retrieve         — for the question + each rewrite: dense (Chroma) top 20 + BM25 top 20,
+                      both with the same metadata filter
+ ④ Fuse             — Reciprocal Rank Fusion (RRF) → top ~15
+ ⑤ Rerank           — RankGPT-style listwise rerank, one LLM call → top 5 + relevance verdict
+ ⑥ Corrective check — nothing relevant → answer "not enough information" (CRAG-lite)
+ ⑦ Expand           — small-to-big: add parent section / doc context, dedupe, token budget
+ ⑧ Generate         — structured answer with [S#] citations; citations validated in code
+```
+
+- **Routing (hybrid: semantic → logical):**
+  - *Semantic router:* embed ~15 example questions per route (`incident`, `out_of_scope`); route a
+    question by cosine similarity. Accept the route only if the top score ≥ `ROUTER_THRESHOLD`
+    and beats the runner-up by `ROUTER_MARGIN`. Thresholds are tuned with the eval set.
+  - *Confident `out_of_scope`* → polite refusal, no LLM call.
+  - *Confident `incident`* → continue to ②.
+  - *Unsure* → the LLM decides: the query plan call (②) includes an `in_scope` field. This
+    fallback adds no extra LLM call.
+  - *Logical routing* (in ②, always): the LLM picks `service` and `doc_types` as `Literal` fields,
+    so it cannot invent a service name.
+- **Query construction:** the query plan becomes a metadata filter for both Chroma and BM25,
+  e.g. `service in [payments, all]` (`all` = cross-service runbooks). If a filtered search returns
+  fewer than 3 hits, retry without the filter.
+- **Query translation:** multi-query (3 rewrites) + RAG-Fusion (RRF). No HyDE, no step-back.
+  Decomposition is left to the Phase 3 agent (multiple tool calls).
+- **Indexing:** heading-aware chunking (split on `##`, then by size with ~15% overlap); each chunk
+  starts with its title path (`Payments service high latency > Diagnosis`) plus service/tags;
+  stable chunk IDs (hash) so ingest upserts and removes stale chunks; our own BM25 index built from
+  the same chunks; `manifest.json` (embedding model, dims, chunk settings, data hash) checked at
+  startup.
+- **Retrieval:** hybrid search (dense + our own BM25) fused with RRF; **RankGPT** listwise rerank
+  with a small OpenAI model behind a `Reranker` interface (`NoopReranker` for tests/baseline).
+  Active RAG (retrieve again when needed) comes in Phase 3 via the LangGraph agent.
+- **Generation:** `with_structured_output` (strict) → `likely_cause`, `confidence`,
+  `evidence[]` (claim + source ids), `next_steps[]`; `sources[]` is filled by our code from the
+  retrieved chunks, never by the LLM. Invalid citations are dropped and logged. Phase 2 answers
+  come from documents only; Phase 3 adds evidence from logs, metrics and deploys.
+- **Cost per question:** 3 LLM calls (query plan, rerank, answer) + a few embedding calls;
+  confident out-of-scope questions cost one embedding call only.
+- **Evals:** hit@5, recall@5, MRR, latency and cost per config (dense → + BM25 → + filters →
+  + multi-query → + rerank), router accuracy and refusal rate, citation validity. If the corpus is
+  too easy to show differences, add 10–15 distractor docs and say so in the README.
+
 ## Repo structure
 
 ```
@@ -92,7 +147,9 @@ incident-copilot/
 │   ├── main.py            # FastAPI app, routes, serves the web page
 │   ├── config.py          # settings from env vars (pydantic-settings)
 │   ├── api/               # request/response schemas, endpoints
-│   ├── retrieval/         # chunking, embeddings, store.py (VectorStore + ChromaStore)
+│   ├── retrieval/         # documents, chunking, embeddings, store (Chroma), bm25, fusion,
+│   │                      # routing (semantic + query plan), rerank (RankGPT), pipeline
+│   ├── answer/            # answer prompt, Answer schema, citation validation
 │   ├── agent/             # LangGraph agent, prompts, tool registry
 │   ├── tools/             # search_logs, get_error_rate, get_recent_deploys
 │   ├── llm/               # ChatOpenAI wrapper: retries, timeouts, cost callback
@@ -188,15 +245,23 @@ Each phase ends with something working and deployed. If behind schedule, cut sco
 
 ### Phase 2: retrieval and answers
 
-- [ ] Own chunking (Markdown-aware: split by headings, then by size with overlap) in `app/retrieval/`
-- [ ] Embeddings via OpenAI behind a small `Embedder` interface (fake embedder for tests)
-- [ ] `VectorStore` protocol + `ChromaStore` implementation, with unit tests
-- [ ] `scripts/ingest.py` + `make ingest`: build the index locally and in CI; store embedding model name
-- [ ] Startup: copy index to `/tmp/chroma_db` on Cloud Run, check embedding model matches
+See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
+
+- [x] Documents + chunking: front matter parsing, heading-aware chunks with title path, stable IDs,
+      tiny sections (< 20 words) merged into their neighbour
+- [ ] `Embedder` interface (OpenAI + fake) and `VectorStore` protocol + `ChromaStore`, with unit tests
+- [ ] Own BM25 index + Reciprocal Rank Fusion, with unit tests
+- [ ] `scripts/ingest.py` + `make ingest` + `manifest.json`; CI ingest step before `docker build`;
+      Dockerfile copies the index; startup copies it to `/tmp/chroma_db` and checks the manifest;
+      bump GitHub Actions versions (Node 20 deprecation)
 - [ ] LLM wrapper (`ChatOpenAI`) with timeouts, retries, token and cost callback
-- [ ] `POST /ask`: retrieve, then answer with sources cited
-- [ ] Structured response schema: `likely_cause`, `evidence[]`, `next_steps[]`, `sources[]`
-- [ ] `evals/questions.jsonl` (15–20 questions + expected sources); `run_evals.py` measures retrieval hit rate
+- [ ] Hybrid router (semantic router with threshold + margin → LLM fallback) and query plan
+      (logical routing, metadata filter, 3 rewrites)
+- [ ] RankGPT reranker + relevance verdict (CRAG-lite)
+- [ ] Generation: structured `Answer` (`likely_cause`, `confidence`, `evidence[]`, `next_steps[]`,
+      `sources[]`), citation validation, `POST /ask`
+- [ ] Evals: `evals/questions.jsonl` (~20 questions incl. out-of-scope) + `run_evals.py`
+      (hit@5, recall@5, MRR, router accuracy, latency, cost per config); results table in README
 
 ### Phase 3: tools and agent
 
@@ -204,7 +269,8 @@ Each phase ends with something working and deployed. If behind schedule, cut sco
 - [ ] Tools: `search_logs`, `get_error_rate`, `get_recent_deploys`, `search_runbooks` — typed schemas + unit tests
 - [ ] LangGraph agent: model calls tools, reads results, answers; cap steps (e.g. 6); handle tool errors
 - [ ] Tracing: one trace ID per request; log every LLM call and tool call with latency and cost; optional LangSmith
-- [ ] Guardrails: validate input, never execute anything, refuse non-incident questions
+- [ ] Guardrails: validate input, never execute anything; extend the Phase 2 router's
+      out-of-scope refusal to the agent (e.g. prompt-injection in retrieved text or tool output)
 - [ ] Response includes `tools_called[]`
 - [ ] Add agent cases to the eval set (does it find the planted incident?)
 
