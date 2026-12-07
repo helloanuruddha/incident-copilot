@@ -61,12 +61,24 @@ Engineer (web page at / or CLI)
 - The vector store sits behind `app/retrieval/store.py`:
   ```python
   class VectorStore(Protocol):
-      def add(self, chunks: list[Chunk]) -> None: ...
+      def upsert(self, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> None: ...
       def search(
-          self, query_embedding: list[float], k: int = 5, filters: dict | None = None
+          self, query_embedding: Sequence[float], k: int = 5, filters: MetadataFilter | None = None
       ) -> list[Hit]: ...
+      def delete(self, chunk_ids: Sequence[str]) -> None: ...
+      def ids(self) -> set[str]: ...
+      def count(self) -> int: ...
   ```
+  The store never embeds: callers pass embeddings in (ingest batches the API calls).
+  `MetadataFilter` is our own type (services, doc_types), translated to Chroma's `where`.
   `ChromaStore` is the implementation now; `PgVectorStore` is an optional stretch goal.
+- Embeddings sit behind `app/retrieval/embeddings.py` (`Embedder` protocol: embed methods plus
+  `model` and `dimensions` for the index manifest). Production uses LangChain `OpenAIEmbeddings`
+  (batching, retries, timeouts) wrapped in `LangChainEmbedder`, with
+  `check_embedding_ctx_length=False` so tiktoken never downloads files at runtime.
+  `FakeEmbedder` is a deterministic hashed bag-of-words for tests.
+- **Cost tracking covers chat calls only.** Embedding cost is ~1000x smaller per question
+  (and a fraction of a cent for the whole index), so it is not tracked; the README says so.
 - **Chroma on Cloud Run:** Chroma only stores data in its own SQLite files (it cannot use Cloud
   SQL). The sample data is static, so the index is built once and shipped inside the image. At
   startup the app copies the index to a writable folder (`/tmp/chroma_db`) and opens it there,
@@ -249,7 +261,7 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 
 - [x] Documents + chunking: front matter parsing, heading-aware chunks with title path, stable IDs,
       tiny sections (< 20 words) merged into their neighbour
-- [ ] `Embedder` interface (OpenAI + fake) and `VectorStore` protocol + `ChromaStore`, with unit tests
+- [x] `Embedder` interface (OpenAI + fake) and `VectorStore` protocol + `ChromaStore`, with unit tests
 - [ ] Own BM25 index + Reciprocal Rank Fusion, with unit tests
 - [ ] `scripts/ingest.py` + `make ingest` + `manifest.json`; CI ingest step before `docker build`;
       Dockerfile copies the index; startup copies it to `/tmp/chroma_db` and checks the manifest;
