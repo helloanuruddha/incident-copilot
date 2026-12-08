@@ -137,11 +137,24 @@ class ChromaStore:
 
     def __init__(self, client: ClientAPI, collection: str = "knowledge-base") -> None:
         self._client = client
-        self._collection: Collection = client.get_or_create_collection(
-            collection,
+        self._name = collection
+        self._collection = self._open_collection()
+
+    def _open_collection(self) -> Collection:
+        return self._client.get_or_create_collection(
+            self._name,
             configuration={"hnsw": {"space": "cosine"}},
             embedding_function=None,  # we always pass our own embeddings
         )
+
+    def reset(self) -> None:
+        """Drop the collection and start empty.
+
+        Needed when the embedding model changes: Chroma fixes a collection's vector size at the
+        first insert, so deleting every chunk is not enough.
+        """
+        self._client.delete_collection(self._name)
+        self._collection = self._open_collection()
 
     @classmethod
     def persistent(cls, path: Path, collection: str = "knowledge-base") -> Self:

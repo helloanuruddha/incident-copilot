@@ -1,4 +1,4 @@
-.PHONY: install run lint format test check
+.PHONY: install run lint format test check ingest
 
 install:
 	uv sync
@@ -19,3 +19,7 @@ test:
 	uv run pytest
 
 check: lint test
+
+# Build/update ./chroma_db from data/ (needs OPENAI_API_KEY in .env).
+ingest:
+	uv run python -m scripts.ingest

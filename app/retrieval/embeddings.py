@@ -100,13 +100,22 @@ class LangChainEmbedder:
         return vector
 
 
+def embedding_dimensions(settings: Settings) -> int:
+    """The vector size the configured model returns: EMBEDDING_DIMENSIONS or the model default."""
+    if settings.embedding_dimensions is not None:
+        return settings.embedding_dimensions
+    model = settings.embedding_model
+    if model not in _OPENAI_DEFAULT_DIMENSIONS:
+        raise EmbeddingError(f"unknown default dimensions for {model!r}; set EMBEDDING_DIMENSIONS")
+    return _OPENAI_DEFAULT_DIMENSIONS[model]
+
+
 def openai_embedder(settings: Settings) -> LangChainEmbedder:
     """Build the production embedder (LangChain `OpenAIEmbeddings`) from settings."""
     if settings.openai_api_key is None:
         raise EmbeddingError("OPENAI_API_KEY is not set")
     model = settings.embedding_model
-    if settings.embedding_dimensions is None and model not in _OPENAI_DEFAULT_DIMENSIONS:
-        raise EmbeddingError(f"unknown default dimensions for {model!r}; set EMBEDDING_DIMENSIONS")
+    dimensions = embedding_dimensions(settings)
 
     embeddings = OpenAIEmbeddings(
         model=model,
@@ -120,7 +129,6 @@ def openai_embedder(settings: Settings) -> LangChainEmbedder:
         # model's 8191-token limit.
         check_embedding_ctx_length=False,
     )
-    dimensions = settings.embedding_dimensions or _OPENAI_DEFAULT_DIMENSIONS[model]
     return LangChainEmbedder(embeddings, model=model, dimensions=dimensions)
 
 
