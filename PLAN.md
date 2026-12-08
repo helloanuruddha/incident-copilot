@@ -271,7 +271,8 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 - [x] LLM wrapper (`ChatOpenAI`) with timeouts, retries, token and cost callback
 - [x] Hybrid router (semantic router with threshold + margin → LLM fallback) and query plan
       (logical routing, metadata filter, 3 rewrites)
-- [ ] RankGPT reranker + relevance verdict (CRAG-lite)
+- [x] RankGPT reranker + relevance verdict (CRAG-lite), retrieval pipeline (steps ③-⑥) with
+      a switch per step for the evals
 - [ ] Generation: structured `Answer` (`likely_cause`, `confidence`, `evidence[]`, `next_steps[]`,
       `sources[]`), citation validation, `POST /ask`
 - [ ] Evals: `evals/questions.jsonl` (~20 questions incl. out-of-scope) + `run_evals.py`
