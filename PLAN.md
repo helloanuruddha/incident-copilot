@@ -269,7 +269,7 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
       Dockerfile copies the index (owned by the app user); startup checks the manifest;
       bump GitHub Actions versions (Node 20 deprecation)
 - [x] LLM wrapper (`ChatOpenAI`) with timeouts, retries, token and cost callback
-- [ ] Hybrid router (semantic router with threshold + margin → LLM fallback) and query plan
+- [x] Hybrid router (semantic router with threshold + margin → LLM fallback) and query plan
       (logical routing, metadata filter, 3 rewrites)
 - [ ] RankGPT reranker + relevance verdict (CRAG-lite)
 - [ ] Generation: structured `Answer` (`likely_cause`, `confidence`, `evidence[]`, `next_steps[]`,
