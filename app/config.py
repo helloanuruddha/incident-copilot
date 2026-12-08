@@ -29,6 +29,15 @@ class Settings(BaseSettings):
     # e.g. reasoning models, reject the parameter).
     chat_temperature: float | None = Field(default=0.0, ge=0, le=2)
 
+    # Semantic router (app/retrieval/routing.py). Off = the query plan LLM call decides scope.
+    # Threshold/margin are cosine scores for text-embedding-3-small; retune them with the evals
+    # if the embedding model changes.
+    router_enabled: bool = True
+    router_threshold: float = Field(default=0.20, ge=-1, le=1)
+    router_margin: float = Field(default=0.10, ge=0, le=2)
+    # Search rewrites from the query plan (multi-query). 0 = search with the question only.
+    query_rewrites: int = Field(default=3, ge=0, le=5)
+
     # Embeddings. Changing the model or dimensions means rebuilding the index.
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int | None = Field(default=None, gt=0)  # None = model default
