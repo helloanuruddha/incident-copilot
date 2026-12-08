@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     openai_timeout_seconds: float = Field(default=30.0, gt=0)
     openai_max_retries: int = Field(default=3, ge=0)
 
+    # Chat model (all pipeline steps). Cost is logged per call; models missing from
+    # app/llm/pricing.py are logged with cost "unknown".
+    chat_model: str = "gpt-4o-mini"
+    # 0 = as repeatable as possible (routing, reranking). None = don't send it (some models,
+    # e.g. reasoning models, reject the parameter).
+    chat_temperature: float | None = Field(default=0.0, ge=0, le=2)
+
     # Embeddings. Changing the model or dimensions means rebuilding the index.
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int | None = Field(default=None, gt=0)  # None = model default
