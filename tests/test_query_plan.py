@@ -101,24 +101,36 @@ def test_llm_errors_propagate() -> None:
 
 
 @pytest.mark.parametrize(
-    ("service", "doc_types", "expected"),
+    ("service", "doc_types", "intent", "expected"),
     [
-        ("payments", [], MetadataFilter(services=("payments", "all"))),
-        ("any", [], None),
-        ("any", ["incident"], MetadataFilter(doc_types=("incident",))),
-        ("any", ["incident", "runbook"], None),  # both = no restriction
-        ("auth", ["runbook"], MetadataFilter(services=("auth", "all"), doc_types=("runbook",))),
+        ("payments", [], "diagnose", MetadataFilter(services=("payments", "all"))),
+        ("any", [], "diagnose", None),
+        ("any", ["incident"], "past_incident", MetadataFilter(doc_types=("incident",))),
+        ("any", ["incident", "runbook"], "past_incident", None),  # both = no restriction
+        (
+            "auth",
+            ["runbook"],
+            "how_to",
+            MetadataFilter(services=("auth", "all"), doc_types=("runbook",)),
+        ),
         (
             "checkout",
             ["incident", "incident"],
+            "past_incident",
             MetadataFilter(services=("checkout", "all"), doc_types=("incident",)),
         ),
+        # Doc type restrictions the intent does not back up are ignored (seen with gpt-4o-mini:
+        # doc_types=[runbook] for a "diagnose" question hid the matching incident).
+        ("payments", ["runbook"], "diagnose", MetadataFilter(services=("payments", "all"))),
+        ("any", ["incident"], "how_to", None),
+        ("any", ["runbook"], "past_incident", None),
     ],
 )
 def test_metadata_filter(
-    service: str, doc_types: list[str], expected: MetadataFilter | None
+    service: str, doc_types: list[str], intent: str, expected: MetadataFilter | None
 ) -> None:
-    assert plan(service=service, doc_types=doc_types).metadata_filter() == expected
+    query_plan = plan(service=service, doc_types=doc_types, intent=intent)
+    assert query_plan.metadata_filter() == expected
 
 
 def test_clean_rewrites_drops_blanks_duplicates_and_the_question() -> None:

@@ -30,7 +30,8 @@ from app.retrieval.store import MetadataFilter
 # cross-service runbooks, which every filter includes anyway.
 Service = Literal["payments", "checkout", "auth", "notifications"]
 ServiceOrAny = Literal[Service, "any"]  # one flat enum in the JSON schema
-ALL_DOC_TYPES: tuple[DocType, ...] = ("runbook", "incident")
+# The only doc type restriction each intent may make (see QueryPlan.metadata_filter).
+_INTENT_DOC_TYPE: dict[str, DocType] = {"past_incident": "incident", "how_to": "runbook"}
 
 REFUSAL_MESSAGE = (
     "I can only help with production incidents for the payments, checkout, auth and "
@@ -80,10 +81,12 @@ class QueryPlan(BaseModel):
     def metadata_filter(self) -> MetadataFilter | None:
         """The filter for Chroma and BM25, or None for "search everything"."""
         services = None if self.service == "any" else (self.service, "all")
-        kinds = set(self.doc_types)
-        doc_types: tuple[DocType, ...] | None = tuple(t for t in ALL_DOC_TYPES if t in kinds)
-        if not doc_types or len(doc_types) == len(ALL_DOC_TYPES):
-            doc_types = None
+        # Restricting doc types hides documents, so it is only allowed when the intent backs it
+        # up: past_incident -> incidents only, how_to -> runbooks only. The prompt asks for the
+        # same rule, but the model does not always follow it (seen: doc_types=[runbook] for a
+        # "diagnose" question, which hid the one incident about exactly that error).
+        implied = _INTENT_DOC_TYPE.get(self.intent)
+        doc_types = (implied,) if implied is not None and set(self.doc_types) == {implied} else None
         query_filter = MetadataFilter(services=services, doc_types=doc_types)
         return None if query_filter.is_empty() else query_filter
 
