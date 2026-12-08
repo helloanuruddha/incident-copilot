@@ -22,7 +22,8 @@ logs, metrics and deploys, and answers with a **likely cause, evidence, next ste
 - Our own thin wrapper in `app/llm/` around `ChatOpenAI`: model selection, timeouts, retries,
   and a callback that logs tokens and cost
 - **RAG pipeline written from scratch**: chunking, embedding, indexing and retrieval are our own
-  code (no LangChain text splitters or vector store integrations)
+  code (no LangChain text splitters or vector store integrations); BM25 scoring uses the
+  small `bm25s` library with our own tokenizer
 - Chroma as the vector store (`chromadb`, embedded, persisted to a local folder), behind a
   `VectorStore` interface so pgvector can be added later
 - GitHub Actions, Google Cloud Run, Artifact Registry, Cloud Logging
@@ -135,10 +136,10 @@ question
   Decomposition is left to the Phase 3 agent (multiple tool calls).
 - **Indexing:** heading-aware chunking (split on `##`, then by size with ~15% overlap); each chunk
   starts with its title path (`Payments service high latency > Diagnosis`) plus service/tags;
-  stable chunk IDs (hash) so ingest upserts and removes stale chunks; our own BM25 index built from
-  the same chunks; `manifest.json` (embedding model, dims, chunk settings, data hash) checked at
-  startup.
-- **Retrieval:** hybrid search (dense + our own BM25) fused with RRF; **RankGPT** listwise rerank
+  stable chunk IDs (hash) so ingest upserts and removes stale chunks; a BM25 index (`bm25s`,
+  our tokenizer) built from the same chunks; `manifest.json` (embedding model, dims, chunk
+  settings, data hash) checked at startup.
+- **Retrieval:** hybrid search (dense + BM25 via `bm25s`) fused with RRF; **RankGPT** listwise rerank
   with a small OpenAI model behind a `Reranker` interface (`NoopReranker` for tests/baseline).
   Active RAG (retrieve again when needed) comes in Phase 3 via the LangGraph agent.
 - **Generation:** `with_structured_output` (strict) → `likely_cause`, `confidence`,
@@ -262,7 +263,7 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 - [x] Documents + chunking: front matter parsing, heading-aware chunks with title path, stable IDs,
       tiny sections (< 20 words) merged into their neighbour
 - [x] `Embedder` interface (OpenAI + fake) and `VectorStore` protocol + `ChromaStore`, with unit tests
-- [ ] Own BM25 index + Reciprocal Rank Fusion, with unit tests
+- [x] BM25 index (`bm25s` library, own tokenizer + filters) + own Reciprocal Rank Fusion, with unit tests
 - [ ] `scripts/ingest.py` + `make ingest` + `manifest.json`; CI ingest step before `docker build`;
       Dockerfile copies the index; startup copies it to `/tmp/chroma_db` and checks the manifest;
       bump GitHub Actions versions (Node 20 deprecation)

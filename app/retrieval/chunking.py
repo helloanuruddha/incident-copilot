@@ -185,6 +185,10 @@ def _chunk_id(source: str, heading_path: str, part: int, content: str) -> str:
 
 def _header(document: Document, heading_path: str) -> str:
     meta = f"Service: {document.service} | Type: {document.doc_type}"
+    if document.doc_type == "incident":
+        # The id (INC-2026-031) is only in the H1, which is not part of any chunk; put it in the
+        # header so searching for the id finds the incident itself.
+        meta = f"Incident: {document.doc_id} | {meta}"
     if document.tags:
         meta += f" | Tags: {', '.join(document.tags)}"
     return f"{heading_path}\n{meta}"
