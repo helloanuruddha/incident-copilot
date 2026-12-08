@@ -165,6 +165,33 @@ def test_chunk_ids_are_stable_and_change_with_content() -> None:
     assert first[2].chunk_id != changed[2].chunk_id  # edited section gets a new id
 
 
+@pytest.mark.parametrize(
+    "update",
+    [{"service": "checkout"}, {"tags": ("other",)}, {"doc_type": "incident"}, {"title": "New"}],
+)
+def test_chunk_ids_change_with_metadata(update: dict[str, object]) -> None:
+    # Same body, different front matter: every chunk must get a new id, or ingest would keep
+    # the old metadata in Chroma.
+    before = chunk_document(make_doc(BODY), NO_MERGE)
+    after = chunk_document(make_doc(BODY).model_copy(update=update), NO_MERGE)
+    assert not {c.chunk_id for c in before} & {c.chunk_id for c in after}
+
+
+def test_chunk_ids_change_when_position_changes() -> None:
+    before = chunk_document(make_doc(BODY), NO_MERGE)
+    # A section added at the end leaves the earlier chunks (and their ids) alone ...
+    appended = chunk_document(make_doc(BODY + "\n## Extra\n\nA new last section.\n"), NO_MERGE)
+    assert [c.chunk_id for c in appended[: len(before)]] == [c.chunk_id for c in before]
+
+    # ... but one inserted before them shifts their chunk_index, so their ids change.
+    body = BODY.replace("## ", "## New\n\nInserted.\n\n## ", 1)
+    same_content = {c.content: c for c in chunk_document(make_doc(body), NO_MERGE)}
+    moved = [c for c in before[1:] if c.content in same_content]
+    assert moved  # these sections are unchanged but now sit one position later
+    assert all(same_content[c.content].chunk_index == c.chunk_index + 1 for c in moved)
+    assert all(same_content[c.content].chunk_id != c.chunk_id for c in moved)
+
+
 def test_config_rejects_overlap_not_smaller_than_max() -> None:
     with pytest.raises(ValidationError, match="overlap_words must be smaller"):
         ChunkingConfig(max_words=50, overlap_words=50)
