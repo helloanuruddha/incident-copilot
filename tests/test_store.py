@@ -166,6 +166,23 @@ def test_to_chroma_where(filters: MetadataFilter | None, expected: object) -> No
     assert to_chroma_where(filters) == expected
 
 
+@pytest.mark.parametrize(
+    ("filters", "expected"),
+    [
+        (MetadataFilter(), {"pool", "payflow", "jwks", "smtp", "inc-pool"}),
+        (MetadataFilter(services=("payments", "all")), {"pool", "payflow", "inc-pool"}),
+        (MetadataFilter(doc_types=("incident",)), {"inc-pool"}),
+        (MetadataFilter(services=("auth",), doc_types=("incident",)), set()),
+    ],
+)
+def test_filter_matches_agrees_with_chroma(
+    store: ChromaStore, embedder: FakeEmbedder, filters: MetadataFilter, expected: set[str]
+) -> None:
+    in_python = {c.chunk_id for c in CHUNKS if filters.matches(c)}
+    in_chroma = {h.chunk.chunk_id for h in store.search(embedder.embed_query("x"), 10, filters)}
+    assert in_python == in_chroma == expected
+
+
 def test_chroma_store_satisfies_protocol(tmp_path: Path) -> None:
     assert isinstance(ChromaStore.persistent(tmp_path / "p"), VectorStore)
 

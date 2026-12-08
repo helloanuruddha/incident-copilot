@@ -40,9 +40,16 @@ class MetadataFilter(BaseModel):
     def is_empty(self) -> bool:
         return self.services is None and self.doc_types is None
 
+    def matches(self, chunk: Chunk) -> bool:
+        """Same rule as the Chroma `where` clause, for searches done in Python (BM25)."""
+        if self.services is not None and chunk.service not in self.services:
+            return False
+        return self.doc_types is None or chunk.doc_type in self.doc_types
+
 
 class Hit(BaseModel):
-    """A search result. `score` is cosine similarity: higher is more similar (max 1.0)."""
+    """A search result. `score` depends on the search: cosine similarity for vector search
+    (higher is more similar, max 1.0), BM25 score for keyword search (higher is better)."""
 
     model_config = ConfigDict(frozen=True)
 

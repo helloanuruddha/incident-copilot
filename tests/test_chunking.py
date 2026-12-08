@@ -68,6 +68,14 @@ def test_chunk_text_has_heading_path_and_metadata_header() -> None:
     assert chunk.text.endswith(chunk.content)
 
 
+def test_incident_chunks_carry_the_incident_id_in_the_header() -> None:
+    incident = make_doc(BODY).model_copy(update={"doc_id": "INC-2026-031", "doc_type": "incident"})
+    chunk = chunk_document(incident, NO_MERGE)[1]
+    assert chunk.text.startswith(
+        "Payments latency > Diagnosis\nIncident: INC-2026-031 | Service: payments | Type: incident"
+    )
+
+
 def test_headings_inside_code_fences_do_not_split() -> None:
     body = "## Steps\n\n```bash\n## not a heading\necho hi\n```\n\nDone.\n"
     chunks = chunk_document(make_doc(body), NO_MERGE)
