@@ -81,9 +81,10 @@ Engineer (web page at / or CLI)
 - **Cost tracking covers chat calls only.** Embedding cost is ~1000x smaller per question
   (and a fraction of a cent for the whole index), so it is not tracked; the README says so.
 - **Chroma on Cloud Run:** Chroma only stores data in its own SQLite files (it cannot use Cloud
-  SQL). The sample data is static, so the index is built once and shipped inside the image. At
-  startup the app copies the index to a writable folder (`/tmp/chroma_db`) and opens it there,
-  because Chroma may try to write to its SQLite files. No database server, no extra cost.
+  SQL). The sample data is static, so the index is built once and shipped inside the image. The
+  Dockerfile copies it with `--chown=appuser`, because Chroma may try to write to its SQLite
+  files; each container writes to its own copy-on-write layer, so containers never affect each
+  other or the image. No database server, no extra cost.
 - **Embedding model consistency:** the same embedding model must be used to build the index and
   to embed questions at runtime. The model name is stored with the index and checked at startup.
 
@@ -264,8 +265,8 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
       tiny sections (< 20 words) merged into their neighbour
 - [x] `Embedder` interface (OpenAI + fake) and `VectorStore` protocol + `ChromaStore`, with unit tests
 - [x] BM25 index (`bm25s` library, own tokenizer + filters) + own Reciprocal Rank Fusion, with unit tests
-- [ ] `scripts/ingest.py` + `make ingest` + `manifest.json`; CI ingest step before `docker build`;
-      Dockerfile copies the index; startup copies it to `/tmp/chroma_db` and checks the manifest;
+- [x] `scripts/ingest.py` + `make ingest` + `manifest.json`; CI ingest step before `docker build`;
+      Dockerfile copies the index (owned by the app user); startup checks the manifest;
       bump GitHub Actions versions (Node 20 deprecation)
 - [ ] LLM wrapper (`ChatOpenAI`) with timeouts, retries, token and cost callback
 - [ ] Hybrid router (semantic router with threshold + margin → LLM fallback) and query plan

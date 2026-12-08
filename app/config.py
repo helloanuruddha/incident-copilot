@@ -27,9 +27,12 @@ class Settings(BaseSettings):
     embedding_dimensions: int | None = Field(default=None, gt=0)  # None = model default
     embedding_batch_size: int = Field(default=100, ge=1, le=2048)
 
-    # Vector store (Chroma, embedded).
+    # Knowledge base and its index (Chroma + BM25 + manifest.json, all in one folder).
+    data_dir: Path = Path("data")  # runbooks/ and incidents/, read by scripts/ingest.py
     chroma_dir: Path = Path("chroma_db")
     chroma_collection: str = "knowledge-base"
+    # If true, startup fails when there is no index (cloud). Locally the app starts without one.
+    require_index: bool = False
 
 
 @lru_cache

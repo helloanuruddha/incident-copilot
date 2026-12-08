@@ -12,16 +12,28 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Created early so `COPY --chown=appuser` below can use the name.
+RUN useradd --create-home --uid 10001 appuser
+
 # Install dependencies first (cached layer), without dev tools.
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-dev
 
 COPY app ./app
+# The index is built before `docker build` (scripts/ingest.py in the deploy workflow), so no API
+# key ever enters the build. The build fails here if it is missing: no index, no deploy.
+# Owned by appuser because Chroma's SQLite may write to its files (and create journal files in
+# the folder) even when we only search. Each container writes to its own copy-on-write layer,
+# so containers never affect each other or the image.
+COPY --chown=appuser:appuser chroma_db ./chroma_db
 
-RUN useradd --create-home --uid 10001 appuser
 USER appuser
 
-ENV ENVIRONMENT=cloud PORT=8080
+# REQUIRE_INDEX makes startup fail if the index is missing.
+ENV ENVIRONMENT=cloud \
+    PORT=8080 \
+    CHROMA_DIR=/app/chroma_db \
+    REQUIRE_INDEX=true
 EXPOSE 8080
 
 # Cloud Run sets $PORT.

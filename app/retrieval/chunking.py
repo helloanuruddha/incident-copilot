@@ -178,9 +178,15 @@ def _overlap_tail(units: list[str], overlap_words: int) -> list[str]:
     return tail
 
 
-def _chunk_id(source: str, heading_path: str, part: int, content: str) -> str:
-    digest = hashlib.sha256(f"{source}\x1f{heading_path}\x1f{part}\x1f{content}".encode())
-    return digest.hexdigest()[:16]
+def _chunk_id(source: str, doc_id: str, chunk_index: int, part: int, text: str) -> str:
+    """Hash of everything stored about a chunk, so ANY change gives a new id.
+
+    Ingest only re-embeds chunks whose id it has not seen. `text` holds the header (title path,
+    service, type, tags, incident id) plus the content, so a front-matter-only change (e.g. a
+    new `service`) also gives a new id; otherwise Chroma would keep the old metadata.
+    """
+    key = "\x1f".join([source, doc_id, str(chunk_index), str(part), text])
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
 def _header(document: Document, heading_path: str) -> str:
@@ -205,21 +211,23 @@ def chunk_document(document: Document, config: ChunkingConfig | None = None) -> 
     for section in sections:
         heading_path = f"{document.title} > {section.heading}"
         for part, content in enumerate(_split_long(section.content, config), start=1):
+            chunk_index = len(chunks)
+            text = f"{_header(document, heading_path)}\n\n{content}"
             chunks.append(
                 Chunk(
-                    chunk_id=_chunk_id(document.source, heading_path, part, content),
+                    chunk_id=_chunk_id(document.source, document.doc_id, chunk_index, part, text),
                     doc_id=document.doc_id,
                     source=document.source,
                     title=document.title,
                     section=section.heading,
                     heading_path=heading_path,
-                    chunk_index=len(chunks),
+                    chunk_index=chunk_index,
                     part=part,
                     service=document.service,
                     doc_type=document.doc_type,
                     tags=document.tags,
                     content=content,
-                    text=f"{_header(document, heading_path)}\n\n{content}",
+                    text=text,
                 )
             )
     return chunks

@@ -24,9 +24,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -35,18 +35,20 @@ jobs:
           uv sync --frozen
           make lint test
 
-      # Phase 2: build the Chroma index here, before `docker build`, so the image needs no secret:
-      #   env: OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   (this step only)
-      #   run: uv run python scripts/ingest.py
-      # The Dockerfile then copies the built chroma_db/ into the image.
+      # Build the index before `docker build`; the Dockerfile copies chroma_db/ into the image.
+      # The OpenAI key is only given to this step, so it never enters the Docker build or image.
+      - name: Build knowledge index
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: uv run python -m scripts.ingest
 
       - id: auth
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOYER_SA }}
 
-      - uses: google-github-actions/setup-gcloud@v2
+      - uses: google-github-actions/setup-gcloud@v3
 
       - name: Build and push image
         run: |
@@ -72,4 +74,6 @@ jobs:
         run: |
           URL="$(gcloud run services describe "$SERVICE" --region "${{ vars.GCP_REGION }}" --format 'value(status.url)')"
           echo "Service URL: $URL"
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 "$URL/health"
+          HEALTH="$(curl --fail --silent --show-error --retry 5 --retry-delay 3 "$URL/health")"
+          echo "$HEALTH"
+          echo "$HEALTH" | grep -q '"index":"ready"'

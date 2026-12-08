@@ -1,17 +1,37 @@
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings, get_settings
-from app.main import create_app
+from app.main import create_app, load_index
+from app.retrieval.documents import load_documents
+from app.retrieval.embeddings import EmbeddingError, FakeEmbedder
+from app.retrieval.index import KnowledgeIndexError, build_index
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
-def test_health_returns_ok_and_settings() -> None:
-    app = create_app()
-    app.dependency_overrides[get_settings] = lambda: Settings(
-        environment="test", app_version="abc123"
-    )
-    client = TestClient(app)
+def make_settings(tmp_path: Path, **overrides: object) -> Settings:
+    values: dict[str, object] = {
+        "environment": "test",
+        "app_version": "abc123",
+        "chroma_dir": tmp_path / "index",
+        "embedding_model": "fake-embedding",
+        "embedding_dimensions": 64,
+    }
+    return Settings(_env_file=None, **{**values, **overrides})  # type: ignore[arg-type]
 
-    response = client.get("/health")
+
+def client_for(settings: Settings) -> TestClient:
+    app = create_app(settings)
+    app.dependency_overrides[get_settings] = lambda: settings
+    return TestClient(app)
+
+
+def test_health_without_index(tmp_path: Path) -> None:
+    with client_for(make_settings(tmp_path)) as client:  # `with` runs the startup code
+        response = client.get("/health")
 
     assert response.status_code == 200
     assert response.json() == {
@@ -19,4 +39,30 @@ def test_health_returns_ok_and_settings() -> None:
         "app": "incident-copilot",
         "environment": "test",
         "version": "abc123",
+        "index": "missing",
     }
+
+
+def test_startup_opens_the_index(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, require_index=True)
+    build_index(load_documents(DATA_DIR), FakeEmbedder(dimensions=64), settings.chroma_dir)
+
+    with client_for(settings) as client:
+        assert client.get("/health").json()["index"] == "ready"
+        assert client.app.state.index.store.count() > 0  # type: ignore[attr-defined]
+
+
+def test_startup_fails_without_index_when_required(tmp_path: Path) -> None:
+    with pytest.raises(KnowledgeIndexError, match="no index"):
+        load_index(make_settings(tmp_path, require_index=True))
+
+
+def test_startup_fails_when_index_model_does_not_match(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, embedding_model="text-embedding-3-small")
+    settings_dims = make_settings(tmp_path, embedding_dimensions=None)
+    build_index(load_documents(DATA_DIR), FakeEmbedder(dimensions=64), settings.chroma_dir)
+
+    with pytest.raises(KnowledgeIndexError, match="built with fake-embedding"):
+        load_index(settings)
+    with pytest.raises(EmbeddingError, match="unknown default dimensions"):
+        load_index(settings_dims)
