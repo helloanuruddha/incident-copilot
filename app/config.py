@@ -38,6 +38,18 @@ class Settings(BaseSettings):
     # Search rewrites from the query plan (multi-query). 0 = search with the question only.
     query_rewrites: int = Field(default=3, ge=0, le=5)
 
+    # Retrieval pipeline (app/retrieval/pipeline.py). The *_enabled switches exist so the evals
+    # can measure what each step adds.
+    retrieval_dense_k: int = Field(default=20, ge=1)
+    retrieval_bm25_k: int = Field(default=20, ge=1)
+    retrieval_fused_k: int = Field(default=15, ge=1)  # candidates sent to the reranker
+    retrieval_top_n: int = Field(default=5, ge=1)
+    retrieval_min_filtered_hits: int = Field(default=3, ge=0)
+    bm25_enabled: bool = True
+    metadata_filter_enabled: bool = True
+    reranker_enabled: bool = True
+    rerank_max_words: int = Field(default=120, ge=10)  # words per passage shown to the reranker
+
     # Embeddings. Changing the model or dimensions means rebuilding the index.
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int | None = Field(default=None, gt=0)  # None = model default
