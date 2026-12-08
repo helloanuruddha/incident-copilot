@@ -1,8 +1,10 @@
 """Application settings, loaded from environment variables (and `.env` locally)."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +16,20 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     # Set at deploy time (e.g. the git SHA) so /health shows what is running.
     app_version: str = "dev"
+
+    # OpenAI. Locally from .env; on Cloud Run from Secret Manager (see deploy.yml).
+    openai_api_key: SecretStr | None = None
+    openai_timeout_seconds: float = Field(default=30.0, gt=0)
+    openai_max_retries: int = Field(default=3, ge=0)
+
+    # Embeddings. Changing the model or dimensions means rebuilding the index.
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int | None = Field(default=None, gt=0)  # None = model default
+    embedding_batch_size: int = Field(default=100, ge=1, le=2048)
+
+    # Vector store (Chroma, embedded).
+    chroma_dir: Path = Path("chroma_db")
+    chroma_collection: str = "knowledge-base"
 
 
 @lru_cache
