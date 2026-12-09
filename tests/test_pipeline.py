@@ -92,6 +92,7 @@ def test_filter_with_too_few_hits_is_dropped(
     nothing = MetadataFilter(services=("billing",))  # no such service
     result = pipeline(store, bm25, embedder).retrieve("payments latency", filters=nothing)
     assert result.filter_dropped and result.filters is None
+    assert result.filter_dropped_reason == "too_few_hits"
     assert result.candidates
 
 
@@ -121,10 +122,95 @@ def test_reranker_order_and_verdict_are_used(
     assert result.verdict == "partial"
 
 
+def reranking_pipeline(
+    store: ChromaStore, bm25: BM25Index, embedder: FakeEmbedder, llm: FakeLLM, **config: object
+) -> RetrievalPipeline:
+    return RetrievalPipeline(
+        store, bm25, embedder, LLMReranker(llm), RetrievalConfig.model_validate(config)
+    )
+
+
+def rerank_reply(verdict: str) -> RerankReply:
+    return RerankReply.model_validate({"ranking": [], "verdict": verdict})
+
+
+ONLY_AUTH = MetadataFilter(services=("auth", "all"))
+
+
+def test_irrelevant_with_filter_retries_once_without_it(
+    store: ChromaStore, bm25: BM25Index, embedder: FakeEmbedder
+) -> None:
+    # The plan guessed the wrong service: plenty of auth hits, none of them relevant.
+    llm = FakeLLM([rerank_reply("irrelevant"), rerank_reply("relevant")])
+    calls = embedder.calls
+    result = reranking_pipeline(store, bm25, embedder, llm).retrieve(
+        "payments latency", filters=ONLY_AUTH
+    )
+
+    assert [c.step for c in llm.calls] == ["rerank", "rerank"]
+    assert result.verdict == "relevant"
+    assert result.filters is None and result.filter_dropped
+    assert result.filter_dropped_reason == "irrelevant"
+    assert any(h.chunk.service == "payments" for h in result.candidates)
+    assert embedder.calls == calls + 1  # the retry reuses the query embeddings
+
+
+def test_still_irrelevant_after_the_retry(
+    store: ChromaStore, bm25: BM25Index, embedder: FakeEmbedder
+) -> None:
+    llm = FakeLLM([rerank_reply("irrelevant"), rerank_reply("irrelevant")])
+    result = reranking_pipeline(store, bm25, embedder, llm).retrieve(
+        "payments latency", filters=ONLY_AUTH
+    )
+    assert result.verdict == "irrelevant" and len(llm.calls) == 2  # no third attempt
+
+
+@pytest.mark.parametrize(
+    ("verdict", "filters", "config"),
+    [
+        ("relevant", ONLY_AUTH, {}),  # the filter worked
+        ("partial", ONLY_AUTH, {}),  # something useful was found
+        ("irrelevant", None, {}),  # nothing to drop
+        ("irrelevant", ONLY_AUTH, {"retry_unfiltered": False}),  # switched off
+    ],
+)
+def test_no_retry(
+    store: ChromaStore,
+    bm25: BM25Index,
+    embedder: FakeEmbedder,
+    verdict: str,
+    filters: MetadataFilter | None,
+    config: dict[str, object],
+) -> None:
+    llm = FakeLLM([rerank_reply(verdict)])
+    result = reranking_pipeline(store, bm25, embedder, llm, **config).retrieve(
+        "login errors", filters=filters
+    )
+    assert len(llm.calls) == 1
+    assert result.filters == filters and not result.filter_dropped
+    assert result.filter_dropped_reason is None
+
+
+def test_no_second_drop_after_too_few_hits(
+    store: ChromaStore, bm25: BM25Index, embedder: FakeEmbedder
+) -> None:
+    llm = FakeLLM([rerank_reply("irrelevant")])
+    result = reranking_pipeline(store, bm25, embedder, llm).retrieve(
+        "payments latency", filters=MetadataFilter(services=("billing",))
+    )
+    assert len(llm.calls) == 1  # the filter was already dropped before reranking
+    assert result.filter_dropped_reason == "too_few_hits"
+
+
 def test_config_from_settings() -> None:
     settings = Settings(
-        _env_file=None, retrieval_top_n=3, bm25_enabled=False, metadata_filter_enabled=False
+        _env_file=None,
+        retrieval_top_n=3,
+        bm25_enabled=False,
+        metadata_filter_enabled=False,
+        retrieval_retry_unfiltered=False,
     )
     config = RetrievalConfig.from_settings(settings)
     assert (config.top_n, config.use_bm25, config.use_filters) == (3, False, False)
+    assert config.retry_unfiltered is False
     assert config.dense_k == settings.retrieval_dense_k

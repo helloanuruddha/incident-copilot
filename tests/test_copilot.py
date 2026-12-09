@@ -49,12 +49,15 @@ def test_answers_with_three_llm_calls(knowledge_base: KnowledgeBase) -> None:
 
 
 def test_irrelevant_verdict_means_not_enough_information(knowledge_base: KnowledgeBase) -> None:
-    copilot, llm = knowledge_base.copilot([plan(), rerank("irrelevant")])
+    # Irrelevant with the plan's filter -> one retry without it -> still irrelevant.
+    copilot, llm = knowledge_base.copilot([plan(), rerank("irrelevant"), rerank("irrelevant")])
     result = copilot.ask(QUESTION)
 
     assert result.answer.status == "not_enough_information"
     assert result.answer.sources == []
-    assert [c.step for c in llm.calls] == ["query_plan", "rerank"]  # no answer call
+    assert [c.step for c in llm.calls] == ["query_plan", "rerank", "rerank"]  # no answer call
+    assert result.retrieval is not None
+    assert result.retrieval.filter_dropped_reason == "irrelevant"
 
 
 def test_partial_verdict_still_answers_with_capped_confidence(
