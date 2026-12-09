@@ -60,6 +60,25 @@ class UsageTracker:
             return None
         return sum(c for c in costs if c is not None)
 
+    def summary(self) -> "UsageSummary":
+        return UsageSummary(
+            llm_calls=len(self.calls),
+            steps=[c.step for c in self.calls],
+            input_tokens=self.input_tokens,
+            output_tokens=self.output_tokens,
+            cost_usd=self.cost_usd,
+        )
+
+
+class UsageSummary(BaseModel):
+    """Totals for one question (chat calls only; embedding cost is not tracked)."""
+
+    llm_calls: int
+    steps: list[str]  # which steps called the model, in order
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float | None  # None: some model is not in the price table
+
 
 def _usage_from(response: LLMResult) -> tuple[str | None, int, int, int]:
     """(model, input tokens, cached tokens, output tokens) from a chat model result."""
