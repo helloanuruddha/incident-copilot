@@ -8,8 +8,11 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, Request
 from pydantic import BaseModel
 
+from app.api.ask import router as ask_router
 from app.config import Settings, get_settings
-from app.retrieval.embeddings import embedding_dimensions
+from app.copilot import Copilot, build_copilot
+from app.llm import LLMError
+from app.retrieval.embeddings import EmbeddingError, embedding_dimensions
 from app.retrieval.index import MANIFEST_FILE, KnowledgeIndex, KnowledgeIndexError, open_index
 
 logger = logging.getLogger(__name__)
@@ -49,14 +52,48 @@ def load_index(settings: Settings) -> KnowledgeIndex | None:
     return index
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def load_copilot(settings: Settings, index: KnowledgeIndex | None) -> Copilot | None:
+    """Build the copilot once at startup (clients, router, pipeline are shared by requests).
+
+    Without an index or an OpenAI key, `/ask` answers 503 locally; where the index is
+    required (cloud), a missing key fails startup instead.
+    """
+    if index is None:
+        return None
+    try:
+        return build_copilot(settings, index)
+    except (LLMError, EmbeddingError) as exc:
+        if settings.require_index:
+            raise
+        logger.warning("/ask is disabled: %s", exc)
+        return None
+
+
+def configure_logging(level: str) -> None:
+    """Send our `app.*` logs (LLM calls, /ask summaries) to stdout -> Cloud Logging.
+
+    uvicorn only sets up its own loggers. `basicConfig` does nothing if logging is already set
+    up (e.g. by pytest).
+    """
+    logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("app").setLevel(level)
+
+
+def create_app(settings: Settings | None = None, copilot: Copilot | None = None) -> FastAPI:
+    """`copilot` lets tests pass one built with fakes; by default it is built at startup."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.index = load_index(settings or get_settings())
+        current = settings or get_settings()
+        configure_logging(current.log_level)
+        app.state.index = load_index(current)
+        app.state.copilot = copilot or load_copilot(current, app.state.index)
         yield
 
     app = FastAPI(title="Incident Copilot", version="0.1.0", lifespan=lifespan)
     app.state.index = None
+    app.state.copilot = None
+    app.include_router(ask_router)
 
     @app.get("/health", response_model=HealthResponse)
     def health(

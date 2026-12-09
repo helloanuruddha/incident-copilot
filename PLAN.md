@@ -273,7 +273,7 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
       (logical routing, metadata filter, 3 rewrites)
 - [x] RankGPT reranker + relevance verdict (CRAG-lite), retrieval pipeline (steps ③-⑥) with
       a switch per step for the evals
-- [ ] Generation: structured `Answer` (`likely_cause`, `confidence`, `evidence[]`, `next_steps[]`,
+- [x] Generation: structured `Answer` (`likely_cause`, `confidence`, `evidence[]`, `next_steps[]`,
       `sources[]`), citation validation, `POST /ask`
 - [ ] Evals: `evals/questions.jsonl` (~20 questions incl. out-of-scope) + `run_evals.py`
       (hit@5, recall@5, MRR, router accuracy, latency, cost per config); results table in README

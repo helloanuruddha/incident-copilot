@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings, get_settings
+from app.copilot import Copilot
 from app.main import create_app, load_index
 from app.retrieval.documents import load_documents
 from app.retrieval.embeddings import EmbeddingError, FakeEmbedder
@@ -43,13 +44,32 @@ def test_health_without_index(tmp_path: Path) -> None:
     }
 
 
-def test_startup_opens_the_index(tmp_path: Path) -> None:
-    settings = make_settings(tmp_path, require_index=True)
+def test_startup_opens_the_index_and_builds_the_copilot(tmp_path: Path) -> None:
+    # A dummy key: building the OpenAI clients makes no network call.
+    settings = make_settings(tmp_path, require_index=True, openai_api_key="sk-test")
     build_index(load_documents(DATA_DIR), FakeEmbedder(dimensions=64), settings.chroma_dir)
 
     with client_for(settings) as client:
         assert client.get("/health").json()["index"] == "ready"
         assert client.app.state.index.store.count() > 0  # type: ignore[attr-defined]
+        assert isinstance(client.app.state.copilot, Copilot)  # type: ignore[attr-defined]
+
+
+def test_without_openai_key_ask_is_disabled_locally(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path)
+    build_index(load_documents(DATA_DIR), FakeEmbedder(dimensions=64), settings.chroma_dir)
+
+    with client_for(settings) as client:
+        assert client.get("/health").json()["index"] == "ready"
+        assert client.post("/ask", json={"question": "why is payments slow?"}).status_code == 503
+
+
+def test_without_openai_key_startup_fails_where_the_index_is_required(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, require_index=True)
+    build_index(load_documents(DATA_DIR), FakeEmbedder(dimensions=64), settings.chroma_dir)
+
+    with pytest.raises(EmbeddingError, match="OPENAI_API_KEY"), client_for(settings):
+        pass
 
 
 def test_startup_fails_without_index_when_required(tmp_path: Path) -> None:

@@ -50,6 +50,11 @@ class Settings(BaseSettings):
     reranker_enabled: bool = True
     rerank_max_words: int = Field(default=120, ge=10)  # words per passage shown to the reranker
 
+    # Answer step (app/answer/). Small-to-big: each hit plus this many neighbouring chunks on
+    # each side (0 = hits only), within a word budget for all sources together.
+    answer_context_window: int = Field(default=1, ge=0)
+    answer_context_max_words: int = Field(default=1200, ge=100)
+
     # Embeddings. Changing the model or dimensions means rebuilding the index.
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int | None = Field(default=None, gt=0)  # None = model default
