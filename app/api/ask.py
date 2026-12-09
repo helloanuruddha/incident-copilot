@@ -40,6 +40,7 @@ class RetrievalInfo(BaseModel):
     queries: list[str]  # the question + rewrites that were searched
     filters: MetadataFilter | None
     filter_dropped: bool
+    filter_dropped_reason: Literal["too_few_hits", "irrelevant"] | None
     verdict: Verdict | None
 
 
@@ -67,6 +68,7 @@ class AskResponse(Answer):
                 queries=retrieval.queries,
                 filters=retrieval.filters,
                 filter_dropped=retrieval.filter_dropped,
+                filter_dropped_reason=retrieval.filter_dropped_reason,
                 verdict=retrieval.verdict,
             )
             if retrieval

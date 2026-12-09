@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     retrieval_min_filtered_hits: int = Field(default=3, ge=0)
     bm25_enabled: bool = True
     metadata_filter_enabled: bool = True
+    # Reranker says "irrelevant" with the plan's filter -> retry once without it (1 more LLM call).
+    retrieval_retry_unfiltered: bool = True
     reranker_enabled: bool = True
     rerank_max_words: int = Field(default=120, ge=10)  # words per passage shown to the reranker
 
