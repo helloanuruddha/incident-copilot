@@ -275,7 +275,7 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
       a switch per step for the evals
 - [x] Generation: structured `Answer` (`likely_cause`, `confidence`, `evidence[]`, `next_steps[]`,
       `sources[]`), citation validation, `POST /ask`
-- [ ] Evals: `evals/questions.jsonl` (~20 questions incl. out-of-scope) + `run_evals.py`
+- [x] Evals: `evals/questions.jsonl` (~20 questions incl. out-of-scope) + `run_evals.py`
       (hit@5, recall@5, MRR, router accuracy, latency, cost per config); results table in README
 
 ### Phase 3: tools and agent

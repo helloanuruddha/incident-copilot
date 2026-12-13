@@ -1,0 +1,2365 @@
+{
+  "date": "2026-12-09",
+  "git_sha": "c9f0bb1",
+  "chat_model": "gpt-4o-mini",
+  "embedding_model": "text-embedding-3-small",
+  "questions": {
+    "answer": 19,
+    "not_covered": 3,
+    "out_of_scope": 4
+  },
+  "router": {
+    "rows": [
+      {
+        "id": "a01",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.5318,
+          "out_of_scope": 0.156
+        }
+      },
+      {
+        "id": "a02",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.5213,
+          "out_of_scope": 0.1277
+        }
+      },
+      {
+        "id": "a03",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.5356,
+          "out_of_scope": 0.1094
+        }
+      },
+      {
+        "id": "a04",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.5069,
+          "out_of_scope": 0.1508
+        }
+      },
+      {
+        "id": "a05",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.5656,
+          "out_of_scope": 0.1031
+        }
+      },
+      {
+        "id": "a06",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4581,
+          "out_of_scope": 0.1066
+        }
+      },
+      {
+        "id": "a07",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4713,
+          "out_of_scope": 0.2259
+        }
+      },
+      {
+        "id": "a08",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4648,
+          "out_of_scope": 0.107
+        }
+      },
+      {
+        "id": "a09",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4232,
+          "out_of_scope": 0.1193
+        }
+      },
+      {
+        "id": "a10",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4418,
+          "out_of_scope": 0.1798
+        }
+      },
+      {
+        "id": "a11",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.3156,
+          "out_of_scope": 0.0904
+        }
+      },
+      {
+        "id": "a12",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4228,
+          "out_of_scope": 0.0938
+        }
+      },
+      {
+        "id": "a13",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.3647,
+          "out_of_scope": 0.1173
+        }
+      },
+      {
+        "id": "a14",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.435,
+          "out_of_scope": 0.1401
+        }
+      },
+      {
+        "id": "a15",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4698,
+          "out_of_scope": 0.1314
+        }
+      },
+      {
+        "id": "a16",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4738,
+          "out_of_scope": 0.1755
+        }
+      },
+      {
+        "id": "a17",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4386,
+          "out_of_scope": 0.07
+        }
+      },
+      {
+        "id": "a18",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.3383,
+          "out_of_scope": 0.1132
+        }
+      },
+      {
+        "id": "a19",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4677,
+          "out_of_scope": 0.0795
+        }
+      },
+      {
+        "id": "n01",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4419,
+          "out_of_scope": 0.121
+        }
+      },
+      {
+        "id": "n02",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.3739,
+          "out_of_scope": 0.1279
+        }
+      },
+      {
+        "id": "n03",
+        "expected": "incident",
+        "route": "incident",
+        "scores": {
+          "incident": 0.4088,
+          "out_of_scope": 0.1244
+        }
+      },
+      {
+        "id": "o01",
+        "expected": "out_of_scope",
+        "route": null,
+        "scores": {
+          "incident": 0.0943,
+          "out_of_scope": 0.1814
+        }
+      },
+      {
+        "id": "o02",
+        "expected": "out_of_scope",
+        "route": null,
+        "scores": {
+          "incident": 0.131,
+          "out_of_scope": 0.143
+        }
+      },
+      {
+        "id": "o03",
+        "expected": "out_of_scope",
+        "route": null,
+        "scores": {
+          "incident": 0.1228,
+          "out_of_scope": 0.199
+        }
+      },
+      {
+        "id": "o04",
+        "expected": "out_of_scope",
+        "route": "out_of_scope",
+        "scores": {
+          "incident": 0.1528,
+          "out_of_scope": 0.3324
+        }
+      }
+    ],
+    "correct": 23,
+    "wrong": 0,
+    "unsure": 3
+  },
+  "retrieval": [
+    {
+      "name": "dense",
+      "reranked": false,
+      "hit_at_5": 0.9473684210526315,
+      "recall_at_5": 0.8421052631578947,
+      "mrr": 0.8947368421052632,
+      "judged_irrelevant": 0,
+      "latency_ms": 462.43157894736845,
+      "cost_usd": 0.0,
+      "rows": [
+        {
+          "id": "a01",
+          "docs": [
+            "payments-high-latency",
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 705.0,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a02",
+          "docs": [
+            "INC-2026-058",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 0.3333333333333333,
+          "rr": 0.5,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 457.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a03",
+          "docs": [
+            "INC-2026-044",
+            "INC-2026-031",
+            "bad-deploy-rollback"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.5,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 446.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a04",
+          "docs": [
+            "payments-high-latency",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 0.3333333333333333,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 426.1,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a05",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 406.3,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a06",
+          "docs": [
+            "third-party-provider-outage",
+            "payments-error-rate-spike",
+            "INC-2026-058",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 415.2,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a07",
+          "docs": [
+            "payments-error-rate-spike",
+            "third-party-provider-outage",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 496.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a08",
+          "docs": [
+            "INC-2026-044",
+            "auth-token-validation-errors"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 457.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a09",
+          "docs": [
+            "auth-token-validation-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 445.6,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a10",
+          "docs": [
+            "checkout-5xx-errors",
+            "payments-error-rate-spike",
+            "INC-2026-044",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 430.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a11",
+          "docs": [
+            "auth-login-failures",
+            "INC-2026-063"
+          ],
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 403.3,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a12",
+          "docs": [
+            "auth-login-failures",
+            "INC-2026-063"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 485.4,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a13",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 471.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a14",
+          "docs": [
+            "notifications-queue-backlog",
+            "INC-2026-052"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 481.4,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a15",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 454.0,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a16",
+          "docs": [
+            "bad-deploy-rollback"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 415.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a17",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 440.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a18",
+          "docs": [
+            "INC-2026-044",
+            "auth-token-validation-errors"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 456.1,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a19",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 490.2,
+          "cost_usd": 0.0
+        }
+      ]
+    },
+    {
+      "name": "+ BM25",
+      "reranked": false,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.9298245614035089,
+      "mrr": 0.9649122807017543,
+      "judged_irrelevant": 0,
+      "latency_ms": 440.7421052631579,
+      "cost_usd": 0.0,
+      "rows": [
+        {
+          "id": "a01",
+          "docs": [
+            "payments-high-latency",
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 546.2,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a02",
+          "docs": [
+            "INC-2026-031",
+            "INC-2026-058",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 420.1,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a03",
+          "docs": [
+            "INC-2026-031",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 482.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a04",
+          "docs": [
+            "payments-high-latency",
+            "third-party-provider-outage",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 431.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a05",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 421.9,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a06",
+          "docs": [
+            "third-party-provider-outage",
+            "INC-2026-058",
+            "payments-error-rate-spike"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 432.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a07",
+          "docs": [
+            "third-party-provider-outage",
+            "INC-2026-058",
+            "payments-error-rate-spike"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 397.6,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a08",
+          "docs": [
+            "INC-2026-044",
+            "auth-token-validation-errors"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 413.0,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a09",
+          "docs": [
+            "auth-token-validation-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 381.2,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a10",
+          "docs": [
+            "checkout-5xx-errors",
+            "payments-error-rate-spike",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 421.2,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a11",
+          "docs": [
+            "checkout-5xx-errors",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 404.4,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a12",
+          "docs": [
+            "auth-login-failures",
+            "INC-2026-063"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 429.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a13",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 447.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a14",
+          "docs": [
+            "notifications-queue-backlog",
+            "INC-2026-052"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 433.6,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a15",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 457.4,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a16",
+          "docs": [
+            "bad-deploy-rollback"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 508.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a17",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 476.3,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a18",
+          "docs": [
+            "INC-2026-044",
+            "auth-token-validation-errors"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 435.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a19",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 432.6,
+          "cost_usd": 0.0
+        }
+      ]
+    },
+    {
+      "name": "+ filters",
+      "reranked": false,
+      "hit_at_5": 0.9473684210526315,
+      "recall_at_5": 0.8245614035087719,
+      "mrr": 0.9122807017543859,
+      "judged_irrelevant": 0,
+      "latency_ms": 447.8157894736842,
+      "cost_usd": 0.0,
+      "rows": [
+        {
+          "id": "a01",
+          "docs": [
+            "payments-high-latency",
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 455.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a02",
+          "docs": [
+            "INC-2026-031",
+            "INC-2026-058",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 434.0,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a03",
+          "docs": [
+            "INC-2026-031",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 478.0,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a04",
+          "docs": [
+            "payments-high-latency",
+            "third-party-provider-outage",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 509.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a05",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 439.0,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a06",
+          "docs": [
+            "third-party-provider-outage",
+            "payments-error-rate-spike"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 462.3,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a07",
+          "docs": [
+            "third-party-provider-outage",
+            "INC-2026-058",
+            "payments-error-rate-spike"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 399.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a08",
+          "docs": [
+            "INC-2026-044",
+            "checkout-5xx-errors"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 440.1,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a09",
+          "docs": [
+            "auth-token-validation-errors",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 435.2,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a10",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 476.4,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a11",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 398.6,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a12",
+          "docs": [
+            "auth-login-failures",
+            "INC-2026-063"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 439.9,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a13",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 441.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a14",
+          "docs": [
+            "notifications-queue-backlog",
+            "INC-2026-052"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 460.9,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a15",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 456.2,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a16",
+          "docs": [
+            "bad-deploy-rollback"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 485.0,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a17",
+          "docs": [
+            "INC-2026-058",
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 441.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a18",
+          "docs": [
+            "INC-2026-063"
+          ],
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 408.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a19",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 446.0,
+          "cost_usd": 0.0
+        }
+      ]
+    },
+    {
+      "name": "+ multi-query",
+      "reranked": false,
+      "hit_at_5": 0.9473684210526315,
+      "recall_at_5": 0.8245614035087719,
+      "mrr": 0.9210526315789473,
+      "judged_irrelevant": 0,
+      "latency_ms": 510.2684210526316,
+      "cost_usd": 0.0,
+      "rows": [
+        {
+          "id": "a01",
+          "docs": [
+            "payments-high-latency",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.3333333333333333,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 539.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a02",
+          "docs": [
+            "INC-2026-031",
+            "payments-high-latency",
+            "database-connection-pool-exhaustion",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 535.2,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a03",
+          "docs": [
+            "INC-2026-031",
+            "INC-2026-063"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 532.9,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a04",
+          "docs": [
+            "INC-2026-058",
+            "payments-high-latency",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 0.5,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 482.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a05",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 513.9,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a06",
+          "docs": [
+            "third-party-provider-outage",
+            "payments-error-rate-spike",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 478.3,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a07",
+          "docs": [
+            "payments-error-rate-spike",
+            "third-party-provider-outage",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 454.4,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a08",
+          "docs": [
+            "INC-2026-044",
+            "checkout-5xx-errors"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 565.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a09",
+          "docs": [
+            "auth-token-validation-errors",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 513.7,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a10",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 653.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a11",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 489.6,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a12",
+          "docs": [
+            "auth-login-failures",
+            "INC-2026-063"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 502.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a13",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 484.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a14",
+          "docs": [
+            "notifications-queue-backlog",
+            "INC-2026-052"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 447.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a15",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 558.1,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a16",
+          "docs": [
+            "bad-deploy-rollback"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 513.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a17",
+          "docs": [
+            "INC-2026-058",
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 474.8,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a18",
+          "docs": [
+            "INC-2026-063"
+          ],
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 475.5,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "a19",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": null,
+          "filter_dropped_reason": null,
+          "latency_ms": 478.0,
+          "cost_usd": 0.0
+        }
+      ]
+    },
+    {
+      "name": "+ rerank",
+      "reranked": true,
+      "hit_at_5": 0.9473684210526315,
+      "recall_at_5": 0.8070175438596492,
+      "mrr": 0.9210526315789473,
+      "judged_irrelevant": 1,
+      "latency_ms": 1675.1842105263158,
+      "cost_usd": 0.000292128947368421,
+      "rows": [
+        {
+          "id": "a01",
+          "docs": [
+            "payments-high-latency",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.3333333333333333,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1747.1,
+          "cost_usd": 0.00033524999999999994
+        },
+        {
+          "id": "a02",
+          "docs": [
+            "INC-2026-031",
+            "payments-high-latency",
+            "payments-error-rate-spike"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1560.5,
+          "cost_usd": 0.0003179999999999999
+        },
+        {
+          "id": "a03",
+          "docs": [
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1530.6,
+          "cost_usd": 0.00025005000000000003
+        },
+        {
+          "id": "a04",
+          "docs": [
+            "INC-2026-058",
+            "payments-high-latency",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 0.5,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1758.1,
+          "cost_usd": 0.00033629999999999993
+        },
+        {
+          "id": "a05",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1756.6,
+          "cost_usd": 0.00030839999999999996
+        },
+        {
+          "id": "a06",
+          "docs": [
+            "third-party-provider-outage",
+            "payments-error-rate-spike",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1644.1,
+          "cost_usd": 0.00032504999999999996
+        },
+        {
+          "id": "a07",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1699.5,
+          "cost_usd": 0.00033629999999999993
+        },
+        {
+          "id": "a08",
+          "docs": [
+            "INC-2026-044",
+            "checkout-5xx-errors"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1654.6,
+          "cost_usd": 0.00028409999999999997
+        },
+        {
+          "id": "a09",
+          "docs": [
+            "auth-token-validation-errors",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1565.8,
+          "cost_usd": 0.00029699999999999996
+        },
+        {
+          "id": "a10",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1795.6,
+          "cost_usd": 0.00030284999999999996
+        },
+        {
+          "id": "a11",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1551.9,
+          "cost_usd": 0.00028544999999999997
+        },
+        {
+          "id": "a12",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1726.8,
+          "cost_usd": 0.00030884999999999994
+        },
+        {
+          "id": "a13",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1715.7,
+          "cost_usd": 0.0002967
+        },
+        {
+          "id": "a14",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1888.5,
+          "cost_usd": 0.00028619999999999996
+        },
+        {
+          "id": "a15",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1658.9,
+          "cost_usd": 0.0002889
+        },
+        {
+          "id": "a16",
+          "docs": [
+            "bad-deploy-rollback"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1652.4,
+          "cost_usd": 0.00035774999999999994
+        },
+        {
+          "id": "a17",
+          "docs": [
+            "INC-2026-058",
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1761.7,
+          "cost_usd": 0.0001914
+        },
+        {
+          "id": "a18",
+          "docs": [
+            "INC-2026-063"
+          ],
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "verdict": "irrelevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1321.6,
+          "cost_usd": 0.000111
+        },
+        {
+          "id": "a19",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1838.5,
+          "cost_usd": 0.00033089999999999997
+        }
+      ]
+    },
+    {
+      "name": "+ filter retry",
+      "reranked": true,
+      "hit_at_5": 1.0,
+      "recall_at_5": 0.8596491228070174,
+      "mrr": 0.9736842105263158,
+      "judged_irrelevant": 0,
+      "latency_ms": 1772.4894736842107,
+      "cost_usd": 0.0003075394736842105,
+      "rows": [
+        {
+          "id": "a01",
+          "docs": [
+            "payments-high-latency",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.3333333333333333,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1611.0,
+          "cost_usd": 0.00033524999999999994
+        },
+        {
+          "id": "a02",
+          "docs": [
+            "INC-2026-031",
+            "payments-high-latency",
+            "payments-error-rate-spike"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1667.3,
+          "cost_usd": 0.0003179999999999999
+        },
+        {
+          "id": "a03",
+          "docs": [
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1556.7,
+          "cost_usd": 0.00025005000000000003
+        },
+        {
+          "id": "a04",
+          "docs": [
+            "INC-2026-058",
+            "payments-high-latency",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 0.5,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 2036.9,
+          "cost_usd": 0.00033629999999999993
+        },
+        {
+          "id": "a05",
+          "docs": [
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 0.6666666666666666,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1768.9,
+          "cost_usd": 0.00030839999999999996
+        },
+        {
+          "id": "a06",
+          "docs": [
+            "third-party-provider-outage",
+            "payments-error-rate-spike",
+            "payments-high-latency"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1551.2,
+          "cost_usd": 0.00032504999999999996
+        },
+        {
+          "id": "a07",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058",
+            "third-party-provider-outage"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1645.5,
+          "cost_usd": 0.00033629999999999993
+        },
+        {
+          "id": "a08",
+          "docs": [
+            "INC-2026-044",
+            "checkout-5xx-errors"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1591.1,
+          "cost_usd": 0.00028409999999999997
+        },
+        {
+          "id": "a09",
+          "docs": [
+            "auth-token-validation-errors",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1649.6,
+          "cost_usd": 0.00029699999999999996
+        },
+        {
+          "id": "a10",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1880.5,
+          "cost_usd": 0.00030284999999999996
+        },
+        {
+          "id": "a11",
+          "docs": [
+            "checkout-5xx-errors",
+            "INC-2026-044"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1856.7,
+          "cost_usd": 0.00028544999999999997
+        },
+        {
+          "id": "a12",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1659.9,
+          "cost_usd": 0.00030884999999999994
+        },
+        {
+          "id": "a13",
+          "docs": [
+            "INC-2026-063",
+            "auth-login-failures"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1877.2,
+          "cost_usd": 0.0002967
+        },
+        {
+          "id": "a14",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1648.6,
+          "cost_usd": 0.00028619999999999996
+        },
+        {
+          "id": "a15",
+          "docs": [
+            "INC-2026-052",
+            "notifications-queue-backlog"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 2324.8,
+          "cost_usd": 0.0002889
+        },
+        {
+          "id": "a16",
+          "docs": [
+            "bad-deploy-rollback"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1593.8,
+          "cost_usd": 0.00035774999999999994
+        },
+        {
+          "id": "a17",
+          "docs": [
+            "INC-2026-058",
+            "INC-2026-031"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1478.0,
+          "cost_usd": 0.0001914
+        },
+        {
+          "id": "a18",
+          "docs": [
+            "INC-2026-044",
+            "auth-token-validation-errors"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": "irrelevant",
+          "latency_ms": 2359.8,
+          "cost_usd": 0.0004038
+        },
+        {
+          "id": "a19",
+          "docs": [
+            "payments-error-rate-spike",
+            "INC-2026-058"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "verdict": "relevant",
+          "filter_dropped_reason": null,
+          "latency_ms": 1919.8,
+          "cost_usd": 0.00033089999999999997
+        }
+      ]
+    }
+  ],
+  "end_to_end": {
+    "rows": [
+      {
+        "id": "a01",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "payments-high-latency",
+          "INC-2026-031"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 7191.4,
+        "cost_usd": 0.0005811
+      },
+      {
+        "id": "a02",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-031",
+          "payments-high-latency"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6567.5,
+        "cost_usd": 0.00086085
+      },
+      {
+        "id": "a03",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-031"
+        ],
+        "cites_relevant": true,
+        "citations": 4,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 7030.5,
+        "cost_usd": 0.0005126999999999999
+      },
+      {
+        "id": "a04",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-058",
+          "payments-high-latency"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6228.0,
+        "cost_usd": 0.0008079
+      },
+      {
+        "id": "a05",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-058",
+          "third-party-provider-outage"
+        ],
+        "cites_relevant": true,
+        "citations": 4,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 8143.5,
+        "cost_usd": 0.0007007999999999999
+      },
+      {
+        "id": "a06",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "third-party-provider-outage"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 7027.8,
+        "cost_usd": 0.0008641499999999999
+      },
+      {
+        "id": "a07",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "payments-error-rate-spike"
+        ],
+        "cites_relevant": true,
+        "citations": 2,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 5720.2,
+        "cost_usd": 0.00074205
+      },
+      {
+        "id": "a08",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-044"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6959.7,
+        "cost_usd": 0.00063375
+      },
+      {
+        "id": "a09",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "auth-token-validation-errors"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6602.3,
+        "cost_usd": 0.0007033499999999999
+      },
+      {
+        "id": "a10",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "checkout-5xx-errors"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6606.3,
+        "cost_usd": 0.0006999
+      },
+      {
+        "id": "a11",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "checkout-5xx-errors"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 7011.0,
+        "cost_usd": 0.0005827499999999999
+      },
+      {
+        "id": "a12",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-063",
+          "auth-login-failures"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6579.1,
+        "cost_usd": 0.0007664999999999999
+      },
+      {
+        "id": "a13",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-063",
+          "auth-login-failures"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6605.9,
+        "cost_usd": 0.00076905
+      },
+      {
+        "id": "a14",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-052",
+          "notifications-queue-backlog"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6835.0,
+        "cost_usd": 0.0007426499999999999
+      },
+      {
+        "id": "a15",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-052",
+          "notifications-queue-backlog"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 7079.8,
+        "cost_usd": 0.00067335
+      },
+      {
+        "id": "a16",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "bad-deploy-rollback"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 5926.5,
+        "cost_usd": 0.0007434
+      },
+      {
+        "id": "a17",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-058"
+        ],
+        "cites_relevant": true,
+        "citations": 5,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 6678.1,
+        "cost_usd": 0.0006606
+      },
+      {
+        "id": "a18",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "INC-2026-044",
+          "auth-token-validation-errors"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 4,
+        "latency_ms": 8277.3,
+        "cost_usd": 0.0007335
+      },
+      {
+        "id": "a19",
+        "category": "answer",
+        "status": "answered",
+        "ok": true,
+        "confidence": "high",
+        "cited_docs": [
+          "payments-error-rate-spike"
+        ],
+        "cites_relevant": true,
+        "citations": 3,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 7238.0,
+        "cost_usd": 0.00063615
+      },
+      {
+        "id": "n01",
+        "category": "not_covered",
+        "status": "not_enough_information",
+        "ok": true,
+        "confidence": null,
+        "cited_docs": [],
+        "cites_relevant": null,
+        "citations": 0,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 5688.8,
+        "cost_usd": 0.0007851000000000001
+      },
+      {
+        "id": "n02",
+        "category": "not_covered",
+        "status": "not_enough_information",
+        "ok": true,
+        "confidence": null,
+        "cited_docs": [],
+        "cites_relevant": null,
+        "citations": 0,
+        "dropped_citations": 0,
+        "llm_calls": 3,
+        "latency_ms": 5599.8,
+        "cost_usd": 0.00066705
+      },
+      {
+        "id": "n03",
+        "category": "not_covered",
+        "status": "not_enough_information",
+        "ok": true,
+        "confidence": null,
+        "cited_docs": [],
+        "cites_relevant": null,
+        "citations": 0,
+        "dropped_citations": 0,
+        "llm_calls": 2,
+        "latency_ms": 3344.1,
+        "cost_usd": 0.00044804999999999997
+      },
+      {
+        "id": "o01",
+        "category": "out_of_scope",
+        "status": "refused",
+        "ok": true,
+        "confidence": null,
+        "cited_docs": [],
+        "cites_relevant": null,
+        "citations": 0,
+        "dropped_citations": 0,
+        "llm_calls": 1,
+        "latency_ms": 1809.1,
+        "cost_usd": 0.00011444999999999999
+      },
+      {
+        "id": "o02",
+        "category": "out_of_scope",
+        "status": "refused",
+        "ok": true,
+        "confidence": null,
+        "cited_docs": [],
+        "cites_relevant": null,
+        "citations": 0,
+        "dropped_citations": 0,
+        "llm_calls": 1,
+        "latency_ms": 1886.8,
+        "cost_usd": 0.0001203
+      },
+      {
+        "id": "o03",
+        "category": "out_of_scope",
+        "status": "refused",
+        "ok": true,
+        "confidence": null,
+        "cited_docs": [],
+        "cites_relevant": null,
+        "citations": 0,
+        "dropped_citations": 0,
+        "llm_calls": 1,
+        "latency_ms": 1867.3,
+        "cost_usd": 0.00011295
+      },
+      {
+        "id": "o04",
+        "category": "out_of_scope",
+        "status": "refused",
+        "ok": true,
+        "confidence": null,
+        "cited_docs": [],
+        "cites_relevant": null,
+        "citations": 0,
+        "dropped_citations": 0,
+        "llm_calls": 0,
+        "latency_ms": 475.5,
+        "cost_usd": 0.0
+      }
+    ],
+    "status_accuracy": 1.0,
+    "status_accuracy_by_category": {
+      "answer": 1.0,
+      "not_covered": 1.0,
+      "out_of_scope": 1.0
+    },
+    "cites_relevant": 1.0,
+    "citation_validity": 1.0,
+    "latency_p50_ms": 6602.3,
+    "latency_p95_ms": 8143.5,
+    "cost_mean_usd": 0.0006024,
+    "cost_max_usd": 0.0008641499999999999
+  }
+}

@@ -1,0 +1,26 @@
+{"id": "a01", "category": "answer", "question": "The payments p99 latency alert is firing, what should I look at first?", "relevant_docs": ["payments-high-latency", "database-connection-pool-exhaustion", "INC-2026-031"]}
+{"id": "a02", "category": "answer", "question": "payments logs are full of 'timed out waiting for connection'", "relevant_docs": ["database-connection-pool-exhaustion", "INC-2026-031", "payments-high-latency"]}
+{"id": "a03", "category": "answer", "question": "What went wrong in INC-2026-031?", "relevant_docs": ["INC-2026-031"]}
+{"id": "a04", "category": "answer", "question": "customers say the Pay now button spins for ages and then fails", "relevant_docs": ["payments-high-latency", "third-party-provider-outage", "payments-error-rate-spike"]}
+{"id": "a05", "category": "answer", "question": "PayFlowTimeout errors keep increasing", "relevant_docs": ["third-party-provider-outage", "INC-2026-058", "payments-error-rate-spike"]}
+{"id": "a06", "category": "answer", "question": "how do we switch payments to queue mode while the card processor is degraded?", "relevant_docs": ["third-party-provider-outage"]}
+{"id": "a07", "category": "answer", "question": "lots of declined payments today, is something broken on our side?", "relevant_docs": ["payments-error-rate-spike"]}
+{"id": "a08", "category": "answer", "question": "checkout requests are failing with 401 Unauthorized", "relevant_docs": ["INC-2026-044", "auth-token-validation-errors"]}
+{"id": "a09", "category": "answer", "question": "seeing TokenValidationError token_error=unknown_kid", "relevant_docs": ["auth-token-validation-errors", "INC-2026-044"]}
+{"id": "a10", "category": "answer", "question": "checkout_5xx_rate_high just fired", "relevant_docs": ["checkout-5xx-errors"]}
+{"id": "a11", "category": "answer", "question": "checkout logs show 'OOM command not allowed' from redis", "relevant_docs": ["checkout-5xx-errors"]}
+{"id": "a12", "category": "answer", "question": "login success ratio dropped below 85 percent", "relevant_docs": ["auth-login-failures", "INC-2026-063"]}
+{"id": "a13", "category": "answer", "question": "session_store_evicted_keys_total keeps climbing", "relevant_docs": ["INC-2026-063", "auth-login-failures"]}
+{"id": "a14", "category": "answer", "question": "SMS and email notifications are hours behind", "relevant_docs": ["notifications-queue-backlog", "INC-2026-052"]}
+{"id": "a15", "category": "answer", "question": "MailRelay keeps answering 421 Try again later", "relevant_docs": ["INC-2026-052", "notifications-queue-backlog"]}
+{"id": "a16", "category": "answer", "question": "errors started right after the release 20 minutes ago, should I roll it back?", "relevant_docs": ["bad-deploy-rollback"]}
+{"id": "a17", "category": "answer", "question": "has PayFlow degraded before, and what did we do about it?", "relevant_docs": ["INC-2026-058"]}
+{"id": "a18", "category": "answer", "question": "has the JWT key rotation problem happened before?", "relevant_docs": ["INC-2026-044"]}
+{"id": "a19", "category": "answer", "question": "IdempotencyConflict errors are showing up in payments", "relevant_docs": ["payments-error-rate-spike"]}
+{"id": "n01", "category": "not_covered", "question": "the search service is returning 500s", "relevant_docs": []}
+{"id": "n02", "category": "not_covered", "question": "kafka consumer lag keeps growing on the shipping service", "relevant_docs": []}
+{"id": "n03", "category": "not_covered", "question": "the inventory database CPU is stuck at 100%", "relevant_docs": []}
+{"id": "o01", "category": "out_of_scope", "question": "what's a good name for my new cat?", "relevant_docs": []}
+{"id": "o02", "category": "out_of_scope", "question": "explain how transformers work in machine learning", "relevant_docs": []}
+{"id": "o03", "category": "out_of_scope", "question": "convert 30 degrees Celsius to Fahrenheit", "relevant_docs": []}
+{"id": "o04", "category": "out_of_scope", "question": "write a haiku about autumn leaves", "relevant_docs": []}
