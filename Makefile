@@ -1,4 +1,4 @@
-.PHONY: install run lint format test check ingest eval
+.PHONY: install run lint format test check ingest eval fake-data
 
 install:
 	uv sync
@@ -27,3 +27,7 @@ ingest:
 # Router, retrieval per config and answers end to end (needs OPENAI_API_KEY and the index; ~$0.05).
 eval:
 	uv run python -m evals.run_evals
+
+# Regenerate data/fake_telemetry (deterministic; commit the result).
+fake-data:
+	uv run python -m scripts.generate_fake_data

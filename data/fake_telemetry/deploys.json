@@ -1,0 +1,13 @@
+[
+  {"id":"dep-0001","ts":"2026-12-10T17:00:00Z","service":"auth","version":"v5.3.0","previous_version":"v5.2.4","author":"lena","description":"add login audit fields"},
+  {"id":"dep-0002","ts":"2026-12-10T20:00:00Z","service":"notifications","version":"v1.9.2","previous_version":"v1.9.1","author":"tom","description":"fix SMS template escaping"},
+  {"id":"dep-0003","ts":"2026-12-10T23:00:00Z","service":"payments","version":"v2.14.3","previous_version":"v2.14.2","author":"priya","description":"retry refund webhooks"},
+  {"id":"dep-0004","ts":"2026-12-11T04:50:00Z","service":"checkout","version":"v3.7.1","previous_version":"v3.7.0","author":"marco","description":"fix promo code rounding"},
+  {"id":"dep-0005","ts":"2026-12-11T10:40:00Z","service":"auth","version":"v5.3.1","previous_version":"v5.3.0","author":"lena","description":"bump JWT library"},
+  {"id":"dep-0006","ts":"2026-12-11T14:50:00Z","service":"notifications","version":"v1.10.0","previous_version":"v1.9.2","author":"tom","description":"batch email sends"},
+  {"id":"dep-0007","ts":"2026-12-11T17:20:00Z","service":"payments","version":"v2.15.0","previous_version":"v2.14.3","author":"priya","description":"add 3-D Secure fallback"},
+  {"id":"dep-0008","ts":"2026-12-12T00:00:00Z","service":"checkout","version":"v3.7.2","previous_version":"v3.7.1","author":"marco","description":"order page copy changes"},
+  {"id":"dep-0009","ts":"2026-12-12T08:00:00Z","service":"auth","version":"v5.3.2","previous_version":"v5.3.1","author":"sam","description":"log rate-limit decisions"},
+  {"id":"dep-0010","ts":"2026-12-12T13:40:00Z","service":"payments","version":"v2.15.1","previous_version":"v2.15.0","author":"priya","description":"bump PayFlow SDK to 4.2.1"},
+  {"id":"dep-0011","ts":"2026-12-12T14:10:00Z","service":"checkout","version":"v3.8.0","previous_version":"v3.7.2","author":"marco","description":"cache full cart objects in cart-cache"}
+]
