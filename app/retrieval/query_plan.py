@@ -21,6 +21,7 @@ from typing import Literal
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.guardrails import guardrail_refusal
 from app.llm import LLM, UsageTracker
 from app.retrieval.documents import DocType
 from app.retrieval.routing import RouteDecision, SemanticRouter
@@ -102,6 +103,12 @@ class QueryPlan(BaseModel):
         return result[:n]
 
 
+# Who refused: guardrail = regex check on the question (no model call); input_judge /
+# output_judge = the optional LLM judges; router = semantic router (no LLM call);
+# query_plan = Phase 2 plan call; agent = the agent replied OUT_OF_SCOPE.
+RefusedBy = Literal["guardrail", "input_judge", "router", "query_plan", "agent", "output_judge"]
+
+
 class RoutedQuery(BaseModel):
     """Result of routing + planning: either a refusal, or a plan to search with."""
 
@@ -109,8 +116,7 @@ class RoutedQuery(BaseModel):
     decision: RouteDecision | None  # None when the semantic router is switched off
     plan: QueryPlan | None  # None when refused by the router (no LLM call was made)
     refused: bool
-    # router: semantic router (no LLM call); query_plan: Phase 2 plan call; agent: the agent
-    refusal_reason: Literal["router", "query_plan", "agent"] | None = None
+    refusal_reason: RefusedBy | None = None
     rewrites: list[str] = Field(default_factory=list)
     filters: MetadataFilter | None = None
 
@@ -130,6 +136,10 @@ def route_and_plan(
     usage: UsageTracker | None = None,
 ) -> RoutedQuery:
     """Route the question; refuse it, or make the query plan (at most one LLM call)."""
+    if guardrail_refusal(question):
+        return RoutedQuery(
+            question=question, decision=None, plan=None, refused=True, refusal_reason="guardrail"
+        )
     decision = router.route(question) if router is not None else None
     if decision is not None and decision.route == "out_of_scope":
         return RoutedQuery(

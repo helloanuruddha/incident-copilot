@@ -29,6 +29,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.answer.context import Source
 from app.answer.schema import Answer, AnswerDraft, Confidence, Evidence
+from app.guardrails import defuse
 from app.llm import LLM, UsageTracker
 from app.retrieval.rerank import Verdict
 
@@ -85,7 +86,7 @@ def answer_messages(
         SystemMessage(system),
         HumanMessage(
             f"Question:\n<question>\n{question.strip()}\n</question>\n\n"
-            f"Sources:\n<sources>\n{format_sources(sources)}\n</sources>"
+            f"Sources:\n<sources>\n{defuse(format_sources(sources), 'sources')}\n</sources>"
         ),
     ]
 

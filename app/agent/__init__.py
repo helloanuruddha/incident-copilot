@@ -19,6 +19,8 @@ def build_agent(settings: Settings, index: KnowledgeIndex) -> Agent:
         max_steps=settings.agent_max_steps,
         max_calls_per_step=settings.agent_max_tool_calls_per_step,
         tool_output_chars=settings.agent_tool_output_chars,
+        input_judge=settings.input_judge_enabled,
+        output_judge=settings.output_judge_enabled,
     )
 
 
