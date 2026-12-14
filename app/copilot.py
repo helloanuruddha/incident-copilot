@@ -1,6 +1,7 @@
 """The Phase 2 question-answering flow, steps ① to ⑧ of the RAG design (see PLAN.md):
 
-    ① route + ② query plan      route_and_plan      refuse? -> "refused" (0 or 1 LLM call)
+    ① route + ② query plan      route_and_plan      refuse? -> "refused" (0 or 1 LLM call;
+                                                    guardrails first: no call at all)
     ③-⑤ retrieve, fuse, rerank  RetrievalPipeline   (1 LLM call: rerank)
     ⑥ verdict "irrelevant"       -> "not_enough_information", no answer call
     ⑦ expand                     build_sources       (no LLM call)
@@ -27,6 +28,7 @@ from app.answer import (
     not_enough_information,
 )
 from app.config import Settings
+from app.guardrails import GUARDRAIL_MESSAGE, GuardrailReport, redact_answer
 from app.llm import LLM, UsageSummary, UsageTracker, openai_llm
 from app.observability.tracing import ensure_trace
 from app.retrieval.chunking import Chunk
@@ -61,6 +63,7 @@ class AskResult(BaseModel):
     retrieval: RetrievalResult | None  # Phase 2 pipeline only; None when refused or agent
     tools_called: list[ToolCallRecord] = Field(default_factory=list)  # agent only
     agent: AgentRunInfo | None = None  # agent only
+    guardrails: GuardrailReport = Field(default_factory=GuardrailReport)
     usage: UsageSummary
     latency_ms: float
 
@@ -99,7 +102,8 @@ class Copilot:
 
         retrieval: RetrievalResult | None = None
         if routed.refused:
-            answer = Answer(status="refused", message=REFUSAL_MESSAGE)
+            message = GUARDRAIL_MESSAGE if routed.refusal_reason == "guardrail" else REFUSAL_MESSAGE
+            answer = Answer(status="refused", message=message)
         else:
             retrieval = self._pipeline.retrieve(question, routed.rewrites, routed.filters, usage)
             if not retrieval.hits or retrieval.verdict == "irrelevant":
@@ -107,6 +111,7 @@ class Copilot:
             else:
                 sources = build_sources(retrieval.hits, self._chunks, self._context)
                 answer = generate_answer(question, sources, self._llm, retrieval.verdict, usage)
+        answer, redactions = redact_answer(answer)
 
         result = AskResult(
             question=question,
@@ -114,6 +119,7 @@ class Copilot:
             answer=answer,
             routed=routed,
             retrieval=retrieval,
+            guardrails=GuardrailReport(redactions=redactions),
             usage=usage.summary(),
             latency_ms=round((time.perf_counter() - started) * 1000, 1),
         )
@@ -149,6 +155,8 @@ def ask_log_fields(result: AskResult, mode: Literal["pipeline", "agent"]) -> dic
     return {
         "mode": mode,
         "status": result.answer.status,
+        "refused_by": result.routed.refusal_reason,
+        "redactions": result.guardrails.redactions,
         "confidence": result.answer.confidence,
         "steps": result.agent.steps if result.agent else None,
         "stopped": result.agent.stopped if result.agent else None,

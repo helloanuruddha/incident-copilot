@@ -5,12 +5,14 @@ from typing import Annotated, Any, Literal
 
 import openai
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, BeforeValidator, ConfigDict, StringConstraints
 
 from app.answer import Answer
 from app.copilot import AgentRunInfo, AskResult, Assistant
+from app.guardrails import GuardrailReport, clean_question
 from app.llm import LLMError, UsageSummary
 from app.retrieval.embeddings import EmbeddingError
+from app.retrieval.query_plan import RefusedBy
 from app.retrieval.rerank import Verdict
 from app.retrieval.routing import Route
 from app.retrieval.store import MetadataFilter
@@ -25,15 +27,18 @@ router = APIRouter()
 class AskRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    # Cleaned first (invisible and control characters removed), then the length is checked.
     question: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=MAX_QUESTION_CHARS)
+        str,
+        BeforeValidator(clean_question),
+        StringConstraints(strip_whitespace=True, min_length=3, max_length=MAX_QUESTION_CHARS),
     ]
 
 
 class RoutingInfo(BaseModel):
     route: Route | None  # semantic router's decision; None = unsure (or router off)
     scores: dict[Route, float] | None
-    refused_by: Literal["router", "query_plan", "agent"] | None
+    refused_by: RefusedBy | None
 
 
 class RetrievalInfo(BaseModel):
@@ -61,6 +66,7 @@ class AskResponse(Answer):
     retrieval: RetrievalInfo | None  # Phase 2 pipeline only; None when refused or agent
     tools_called: list[ToolCallInfo]  # agent only; empty for the Phase 2 pipeline
     agent: AgentRunInfo | None  # agent only: rounds of tool calls, why it stopped
+    guardrails: GuardrailReport  # LLM judge verdicts (when on) and redactions
     usage: UsageSummary
     latency_ms: float
 
@@ -92,6 +98,7 @@ class AskResponse(Answer):
                 for r in result.tools_called
             ],
             agent=result.agent,
+            guardrails=result.guardrails,
             usage=result.usage,
             latency_ms=result.latency_ms,
         )

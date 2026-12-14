@@ -8,17 +8,26 @@
                +-- yes --> tools ------+      run the calls; at most `max_steps` rounds
                |             | step limit reached
                v             v
-             answer ---------------------> END   one structured call -> cited Answer
+             answer                              one structured call -> cited Answer
+               |
+               v
+             check ----------------------> END   redact secrets; optional output judge
 
-- guard: the Phase 2 semantic router. Confident off-topic -> refused, no LLM call. When it is
-  unsure, the agent decides: it may reply OUT_OF_SCOPE instead of calling tools.
+- guard, cheapest check first (app/guardrails/): prompt injection in the question -> refused
+  (regex, no model call); then the Phase 2 semantic router: confident off-topic -> refused, no
+  LLM call (when it is unsure, the agent decides: it may reply OUT_OF_SCOPE instead of calling
+  tools); then the optional LLM input judge (INPUT_JUDGE_ENABLED).
 - agent: the model sees the question and every tool result so far and asks for more tool calls,
   or replies DONE.
-- tools: our code runs the calls (never the model). Bad arguments come back to the model as an
-  error message it can fix; an unexpected exception is logged and reported as "tool failed";
-  repeated calls and calls over the per-step cap are not run. Each call gets an id T1, T2, ...
+- tools: our code runs the calls (never the model), and only our read-only tools: an unknown
+  name is an error, never executed. Tool output goes back through `defuse` (guardrails).
+  Bad arguments come back to the model as an error message it can fix; an unexpected
+  exception is logged and reported as "tool failed"; repeated calls and calls over the
+  per-step cap are not run. Each call gets an id T1, T2, ...
 - answer: tool results [T#] and runbook passages [S#] go to ONE structured-output call (the
   Phase 2 `AnswerDraft`); citations are checked in code like in Phase 2.
+- check: secrets and emails are redacted from the answer; then the optional LLM output judge
+  (OUTPUT_JUDGE_ENABLED) may withhold it.
 
 Cost: one call per round + one answer call, plus one rerank call per search_runbooks call.
 """
@@ -29,7 +38,7 @@ import operator
 import time
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, TypedDict
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
@@ -41,9 +50,20 @@ from app.agent.prompts import OUT_OF_SCOPE, agent_messages, answer_messages
 from app.answer import Answer, AnswerDraft, not_enough_information
 from app.answer.generate import check_answer
 from app.copilot import AgentRunInfo, AskResult, StopReason, ask_log_fields
+from app.guardrails import (
+    GUARDRAIL_MESSAGE,
+    INPUT_JUDGE_MESSAGE,
+    OUTPUT_JUDGE_MESSAGE,
+    GuardrailReport,
+    defuse,
+    guardrail_refusal,
+    judge_answer,
+    judge_question,
+    redact_answer,
+)
 from app.llm import LLM, UsageTracker
 from app.observability.tracing import ensure_trace
-from app.retrieval.query_plan import REFUSAL_MESSAGE, RoutedQuery
+from app.retrieval.query_plan import REFUSAL_MESSAGE, RefusedBy, RoutedQuery
 from app.retrieval.routing import RouteDecision, SemanticRouter
 from app.tools import AnyTool
 from app.tools.base import ToolCallRecord, ToolError
@@ -58,7 +78,9 @@ class AgentState(TypedDict):
     records: Annotated[list[ToolCallRecord], operator.add]  # every tool call, in order
     steps: int  # rounds of tool calls done
     stopped: StopReason | None
+    refused_by: RefusedBy | None
     answer: Answer | None
+    guardrails: GuardrailReport
 
 
 def tool_schema(tool: AnyTool) -> dict[str, Any]:
@@ -83,6 +105,8 @@ class Agent:
         max_steps: int = 6,
         max_calls_per_step: int = 4,
         tool_output_chars: int = 6000,
+        input_judge: bool = False,  # LLM judge on the question (app/guardrails/judges.py)
+        output_judge: bool = False,  # LLM judge on the answer
     ) -> None:
         self._llm = llm
         self._tools = {t.name: t for t in tools}
@@ -92,6 +116,8 @@ class Agent:
         self._max_steps = max_steps
         self._max_calls = max_calls_per_step
         self._max_chars = tool_output_chars
+        self._input_judge = input_judge
+        self._output_judge = output_judge
         self._graph = self._build()
 
     # --- graph ----------------------------------------------------------------------------
@@ -102,12 +128,14 @@ class Agent:
         graph.add_node("agent", self._agent)
         graph.add_node("tools", self._run_tools)
         graph.add_node("answer", self._answer)
+        graph.add_node("check", self._check)
 
         graph.add_edge(START, "guard")
         graph.add_conditional_edges("guard", self._after_guard, ["agent", END])
         graph.add_conditional_edges("agent", self._after_agent, ["tools", "answer"])
         graph.add_conditional_edges("tools", self._after_tools, ["agent", "answer"])
-        graph.add_edge("answer", END)
+        graph.add_edge("answer", "check")
+        graph.add_edge("check", END)
 
         return graph.compile()
 
@@ -125,7 +153,9 @@ class Agent:
             "records": [],
             "steps": 0,
             "stopped": None,
+            "refused_by": None,
             "answer": None,
+            "guardrails": GuardrailReport(),
         }
         final = self._graph.invoke(
             state,
@@ -139,9 +169,7 @@ class Agent:
         )
         answer: Answer = final["answer"]
         decision = final["decision"]
-        refused_by: Literal["router", "agent"] | None = None
-        if answer.status == "refused":  # no messages: the guard refused before the agent ran
-            refused_by = "agent" if final["messages"] else "router"
+        refused_by = final["refused_by"]
         result = AskResult(
             question=question,
             trace_id=trace_id,
@@ -155,6 +183,7 @@ class Agent:
             ),
             retrieval=None,
             tools_called=final["records"],
+            guardrails=final["guardrails"],
             agent=AgentRunInfo(steps=final["steps"], stopped=final["stopped"] or "done"),
             usage=usage.summary(),
             latency_ms=round((time.perf_counter() - started) * 1000, 1),
@@ -164,17 +193,22 @@ class Agent:
 
     # --- nodes ----------------------------------------------------------------------------
 
-    def _guard(self, state: AgentState) -> dict[str, Any]:
-        if self._router is None:
-            return {}
-        decision = self._router.route(state["question"])
-        if decision.route == "out_of_scope":
-            return {
-                "decision": decision,
-                "stopped": "refused",
-                "answer": Answer(status="refused", message=REFUSAL_MESSAGE),
-            }
-        return {"decision": decision}
+    def _guard(self, state: AgentState, config: RunnableConfig) -> dict[str, Any]:
+        """Cheapest check first: regex ($0), semantic router (1 embedding), input judge (1 LLM)."""
+        question = state["question"]
+        if guardrail_refusal(question):
+            return _refuse("guardrail", GUARDRAIL_MESSAGE)
+        decision = self._router.route(question) if self._router is not None else None
+        if decision is not None and decision.route == "out_of_scope":
+            return {"decision": decision, **_refuse("router", REFUSAL_MESSAGE)}
+        if not self._input_judge:
+            return {"decision": decision}
+        verdict = judge_question(question, self._llm, _usage(config))
+        update: dict[str, Any] = {
+            "decision": decision,
+            "guardrails": state["guardrails"].model_copy(update={"input_judge": verdict}),
+        }
+        return update if verdict.safe else {**update, **_refuse("input_judge", INPUT_JUDGE_MESSAGE)}
 
     def _after_guard(self, state: AgentState) -> str:
         return END if state["answer"] is not None else "agent"
@@ -212,7 +246,7 @@ class Agent:
                     done.add(key)
             records.append(record)
             content = (
-                cut(record.output.model_dump_json(), self._max_chars)
+                defuse(cut(record.output.model_dump_json(), self._max_chars), f"tool {record.name}")
                 if record.ok and record.output is not None
                 else f"error: {record.error}"
             )
@@ -270,7 +304,7 @@ class Agent:
 
         if not records and isinstance(last, AIMessage) and OUT_OF_SCOPE in str(last.content):
             answer = Answer(status="refused", message=REFUSAL_MESSAGE)
-            return {"answer": answer, "stopped": "refused"}
+            return {"answer": answer, "stopped": "refused", "refused_by": "agent"}
 
         evidence = collect_evidence(records, self._max_chars)
         if evidence.empty:
@@ -289,6 +323,29 @@ class Agent:
         )
         answer = check_answer(draft, evidence.sources, None, extra_ids=evidence.tool_ids)
         return {"answer": answer, "stopped": stopped}
+
+    def _check(self, state: AgentState, config: RunnableConfig) -> dict[str, Any]:
+        """Last look before the engineer sees it: redact secrets, then the optional judge."""
+        answer = state["answer"]
+        if answer is None or answer.status != "answered":
+            return {}
+        answer, redactions = redact_answer(answer)
+        report = state["guardrails"].model_copy(update={"redactions": redactions})
+        if self._output_judge:
+            verdict = judge_answer(state["question"], answer, self._llm, _usage(config))
+            report = report.model_copy(update={"output_judge": verdict})
+            if not verdict.safe:
+                withheld = Answer(status="refused", message=OUTPUT_JUDGE_MESSAGE)
+                return {"answer": withheld, "refused_by": "output_judge", "guardrails": report}
+        return {"answer": answer, "guardrails": report}
+
+
+def _refuse(by: RefusedBy, message: str) -> dict[str, Any]:
+    return {
+        "stopped": "refused",
+        "refused_by": by,
+        "answer": Answer(status="refused", message=message),
+    }
 
 
 def _usage(config: RunnableConfig) -> UsageTracker | None:

@@ -4,6 +4,8 @@ from collections.abc import Sequence
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from app.guardrails import defuse
+
 SERVICES = "payments, checkout, auth, notifications"
 
 DONE = "DONE"
@@ -75,7 +77,8 @@ def answer_messages(
     question: str, now: str, tool_evidence: Sequence[str], documents: str, step_limit: bool
 ) -> list[SystemMessage | HumanMessage]:
     system = ANSWER_PROMPT.format(now=now) + (STEP_LIMIT_NOTE if step_limit else "")
-    tools = "\n\n".join(tool_evidence) or "(none)"
+    tools = defuse("\n\n".join(tool_evidence), "tool results") or "(none)"
+    documents = defuse(documents, "documents")
     return [
         SystemMessage(system),
         HumanMessage(

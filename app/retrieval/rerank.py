@@ -24,6 +24,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Settings
+from app.guardrails import defuse
 from app.llm import LLM, UsageTracker
 from app.retrieval.fusion import FusedHit
 
@@ -99,7 +100,7 @@ def rerank_messages(
         SystemMessage(SYSTEM_PROMPT),
         HumanMessage(
             f"Question:\n<question>\n{question.strip()}\n</question>\n\n"
-            f"Passages:\n<passages>\n{passages}\n</passages>"
+            f"Passages:\n<passages>\n{defuse(passages, 'passages')}\n</passages>"
         ),
     ]
 

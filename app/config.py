@@ -81,6 +81,11 @@ class Settings(BaseSettings):
     agent_max_tool_calls_per_step: int = Field(default=4, ge=1, le=10)
     agent_tool_output_chars: int = Field(default=6000, ge=500)  # longer results are cut
 
+    # Optional LLM judges around the agent (app/guardrails/judges.py): one extra LLM call each.
+    # The free regex guardrails and secret redaction are always on.
+    input_judge_enabled: bool = False
+    output_judge_enabled: bool = False
+
     # Fake telemetry read by the agent's tools (logs, metrics, deploys; see app/tools/).
     telemetry_dir: Path = Path("data/fake_telemetry")
 
