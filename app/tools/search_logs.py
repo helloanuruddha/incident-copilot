@@ -53,6 +53,10 @@ class SearchLogsOutput(ToolOutput):
     groups: list[LogGroup]  # most frequent first, at most MAX_GROUPS
     latest: list[LogEvent]  # newest first, at most `limit`
 
+    def summary(self) -> str:
+        top = "; ".join(f"{g.count}x {g.level} {g.service}: {g.message}" for g in self.groups[:3])
+        return f"{self.matches} matching events" + (f" ({top})" if top else "")
+
 
 def _matches_text(event: LogEvent, needle: str) -> bool:
     fields = " ".join(f"{key}={value}" for key, value in event.fields.items())

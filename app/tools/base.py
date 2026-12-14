@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from datetime import datetime, timedelta
 from typing import Any, ClassVar
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, ValidationError
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 
 
 class ToolError(Exception):
@@ -29,6 +29,10 @@ class ToolInput(BaseModel):
 class ToolOutput(BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    def summary(self) -> str:
+        """One line for people (the response's tools_called, logs); the model gets the JSON."""
+        return ""
+
 
 class Window(ToolOutput):
     """The time range a tool looked at (UTC)."""
@@ -39,6 +43,19 @@ class Window(ToolOutput):
     @classmethod
     def last(cls, now: datetime, minutes: int) -> "Window":
         return cls(start=now - timedelta(minutes=minutes), end=now)
+
+
+class ToolCallRecord(BaseModel):
+    """One tool call made while answering a question (returned as `tools_called`)."""
+
+    id: str  # "T1", "T2", ...: the answer cites tool results by this id
+    name: str
+    args: dict[str, Any]
+    ok: bool
+    error: str | None = None  # what the model was told when the call failed
+    summary: str
+    latency_ms: float
+    output: ToolOutput | None = Field(default=None, exclude=True)  # full result, for our code
 
 
 class Tool[InputT: ToolInput, OutputT: ToolOutput](ABC):

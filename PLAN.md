@@ -282,11 +282,11 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 
 - [x] `scripts/generate_fake_data.py`: realistic logs, error rates, deploy history for the services, with one planted incident
 - [x] Tools: `search_logs`, `get_error_rate`, `get_recent_deploys`, `search_runbooks` — typed schemas + unit tests
-- [ ] LangGraph agent: model calls tools, reads results, answers; cap steps (e.g. 6); handle tool errors
+- [x] LangGraph agent: model calls tools, reads results, answers; cap steps (e.g. 6); handle tool errors
 - [ ] Tracing: one trace ID per request; log every LLM call and tool call with latency and cost; optional LangSmith
 - [ ] Guardrails: validate input, never execute anything; extend the Phase 2 router's
       out-of-scope refusal to the agent (e.g. prompt-injection in retrieved text or tool output)
-- [ ] Response includes `tools_called[]`
+- [x] Response includes `tools_called[]`
 - [ ] Add agent cases to the eval set (does it find the planted incident?)
 - [ ] Stretch (only if time allows): live errors. Tools read telemetry through a
       `TelemetrySource` interface (files now, like `VectorStore`); add a protected

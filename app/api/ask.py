@@ -1,14 +1,14 @@
 """`POST /ask`: question in, cited answer out (plus how it was found, cost and latency)."""
 
 import logging
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 import openai
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.answer import Answer
-from app.copilot import AskResult, Copilot
+from app.copilot import AgentRunInfo, AskResult, Assistant
 from app.llm import LLMError, UsageSummary
 from app.retrieval.embeddings import EmbeddingError
 from app.retrieval.rerank import Verdict
@@ -33,7 +33,7 @@ class AskRequest(BaseModel):
 class RoutingInfo(BaseModel):
     route: Route | None  # semantic router's decision; None = unsure (or router off)
     scores: dict[Route, float] | None
-    refused_by: Literal["router", "query_plan"] | None
+    refused_by: Literal["router", "query_plan", "agent"] | None
 
 
 class RetrievalInfo(BaseModel):
@@ -44,10 +44,22 @@ class RetrievalInfo(BaseModel):
     verdict: Verdict | None
 
 
+class ToolCallInfo(BaseModel):
+    id: str  # "T1", ...: evidence cites tool results by this id
+    name: str
+    args: dict[str, Any]
+    ok: bool
+    error: str | None
+    summary: str
+    latency_ms: float
+
+
 class AskResponse(Answer):
     question: str
     routing: RoutingInfo
-    retrieval: RetrievalInfo | None  # None when the question was refused
+    retrieval: RetrievalInfo | None  # Phase 2 pipeline only; None when refused or agent
+    tools_called: list[ToolCallInfo]  # agent only; empty for the Phase 2 pipeline
+    agent: AgentRunInfo | None  # agent only: rounds of tool calls, why it stopped
     usage: UsageSummary
     latency_ms: float
 
@@ -73,13 +85,18 @@ class AskResponse(Answer):
             )
             if retrieval
             else None,
+            tools_called=[
+                ToolCallInfo.model_validate(r.model_dump(exclude={"output"}))
+                for r in result.tools_called
+            ],
+            agent=result.agent,
             usage=result.usage,
             latency_ms=result.latency_ms,
         )
 
 
-def get_copilot(request: Request) -> Copilot:
-    copilot: Copilot | None = request.app.state.copilot
+def get_copilot(request: Request) -> Assistant:
+    copilot: Assistant | None = request.app.state.copilot
     if copilot is None:
         raise HTTPException(
             status_code=503,
@@ -89,7 +106,7 @@ def get_copilot(request: Request) -> Copilot:
 
 
 @router.post("/ask", response_model=AskResponse)
-def ask(body: AskRequest, copilot: Annotated[Copilot, Depends(get_copilot)]) -> AskResponse:
+def ask(body: AskRequest, copilot: Annotated[Assistant, Depends(get_copilot)]) -> AskResponse:
     # A sync endpoint: FastAPI runs it in a thread pool, so slow model calls do not block others.
     try:
         result = copilot.ask(body.question)

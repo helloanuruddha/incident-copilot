@@ -8,9 +8,10 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, Request
 from pydantic import BaseModel
 
+from app.agent import build_agent
 from app.api.ask import router as ask_router
 from app.config import Settings, get_settings
-from app.copilot import Copilot, build_copilot
+from app.copilot import Assistant, build_copilot
 from app.llm import LLMError
 from app.retrieval.embeddings import EmbeddingError, embedding_dimensions
 from app.retrieval.index import MANIFEST_FILE, KnowledgeIndex, KnowledgeIndexError, open_index
@@ -52,8 +53,9 @@ def load_index(settings: Settings) -> KnowledgeIndex | None:
     return index
 
 
-def load_copilot(settings: Settings, index: KnowledgeIndex | None) -> Copilot | None:
-    """Build the copilot once at startup (clients, router, pipeline are shared by requests).
+def load_copilot(settings: Settings, index: KnowledgeIndex | None) -> Assistant | None:
+    """Build the assistant once at startup (clients, router, pipeline are shared by requests):
+    the agent, or the Phase 2 copilot when AGENT_ENABLED=false.
 
     Without an index or an OpenAI key, `/ask` answers 503 locally; where the index is
     required (cloud), a missing key fails startup instead.
@@ -61,7 +63,11 @@ def load_copilot(settings: Settings, index: KnowledgeIndex | None) -> Copilot | 
     if index is None:
         return None
     try:
-        return build_copilot(settings, index)
+        return (
+            build_agent(settings, index)
+            if settings.agent_enabled
+            else build_copilot(settings, index)
+        )
     except (LLMError, EmbeddingError) as exc:
         if settings.require_index:
             raise
@@ -79,7 +85,7 @@ def configure_logging(level: str) -> None:
     logging.getLogger("app").setLevel(level)
 
 
-def create_app(settings: Settings | None = None, copilot: Copilot | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, copilot: Assistant | None = None) -> FastAPI:
     """`copilot` lets tests pass one built with fakes; by default it is built at startup."""
 
     @asynccontextmanager

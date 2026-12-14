@@ -4,14 +4,17 @@
     plan = llm.structured(QueryPlan, messages, step="query_plan")   # -> the QueryPlan above
     llm.calls[0].step == "query_plan"                              # what was asked, in order
 
-Replies are returned in order. A reply that is an exception is raised as `LLMError`, to test
-error handling. Each call is also added to the `UsageTracker` (0 tokens, cost 0).
+Replies are returned in order. An `AIMessage` reply answers a `with_tools` call (put the tool
+calls the model "wants" in its `tool_calls`). A reply that is an exception is raised as
+`LLMError`, to test error handling. Each call is also added to the `UsageTracker` (0 tokens,
+cost 0).
 """
 
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
 
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage
 from pydantic import BaseModel
 
 from app.llm.client import LLMError, T
@@ -22,12 +25,15 @@ from app.llm.usage import LLMCall, UsageTracker
 class FakeCall:
     step: str
     messages: list[BaseMessage]
-    schema: type[BaseModel] | None  # None for text calls
+    schema: type[BaseModel] | None  # None for text and tool calls
+    tools: list[str] = field(default_factory=list)  # tool names offered (with_tools calls)
 
 
 class FakeLLM:
     def __init__(
-        self, replies: Sequence[BaseModel | str | Exception], model: str = "fake-chat"
+        self,
+        replies: Sequence[BaseModel | str | AIMessage | Exception],
+        model: str = "fake-chat",
     ) -> None:
         self._replies = list(replies)
         self._model = model
@@ -58,14 +64,31 @@ class FakeLLM:
             raise AssertionError(f"{step}: scripted reply is {type(reply).__name__}, not str")
         return reply
 
+    def with_tools(
+        self,
+        messages: Sequence[BaseMessage],
+        tools: Sequence[Mapping[str, Any]],
+        *,
+        step: str,
+        usage: UsageTracker | None = None,
+    ) -> AIMessage:
+        names = [t["function"]["name"] for t in tools]
+        reply = self._next(step, messages, None, usage, names)
+        if not isinstance(reply, AIMessage):
+            raise AssertionError(f"{step}: scripted reply is {type(reply).__name__}, not AIMessage")
+        return reply
+
     def _next(
         self,
         step: str,
         messages: Sequence[BaseMessage],
         schema: type[BaseModel] | None,
         usage: UsageTracker | None,
-    ) -> BaseModel | str:
-        self.calls.append(FakeCall(step=step, messages=list(messages), schema=schema))
+        tools: Sequence[str] = (),
+    ) -> BaseModel | str | AIMessage:
+        self.calls.append(
+            FakeCall(step=step, messages=list(messages), schema=schema, tools=list(tools))
+        )
         if not self._replies:
             raise AssertionError(f"{step}: FakeLLM has no scripted reply left")
         reply = self._replies.pop(0)
