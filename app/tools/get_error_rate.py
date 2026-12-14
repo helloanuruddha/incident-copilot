@@ -44,6 +44,19 @@ class GetErrorRateOutput(ToolOutput):
     current_p99_latency_ms: float | None
     series: list[MetricBucket]  # oldest first
 
+    def summary(self) -> str:
+        def pct(value: float | None) -> str:
+            return "n/a" if value is None else f"{value:.1%}"
+
+        def ms(value: float | None) -> str:
+            return "n/a" if value is None else f"{value:.0f} ms"
+
+        return (
+            f"{self.service}: error rate {pct(self.current_error_rate)} now, "
+            f"{pct(self.baseline_error_rate)} before, max {pct(self.max_error_rate)}; "
+            f"p99 {ms(self.current_p99_latency_ms)} now, {ms(self.baseline_p99_latency_ms)} before"
+        )
+
 
 def _bucket(points: Sequence[MetricPoint], ts: AwareDatetime) -> MetricBucket:
     keys = sorted({key for p in points for key in p.extra})

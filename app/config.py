@@ -69,6 +69,12 @@ class Settings(BaseSettings):
     # If true, startup fails when there is no index (cloud). Locally the app starts without one.
     require_index: bool = False
 
+    # Agent (app/agent/): /ask uses the LangGraph agent with tools; false = the Phase 2 pipeline.
+    agent_enabled: bool = True
+    agent_max_steps: int = Field(default=6, ge=1, le=20)  # rounds of tool calls
+    agent_max_tool_calls_per_step: int = Field(default=4, ge=1, le=10)
+    agent_tool_output_chars: int = Field(default=6000, ge=500)  # longer results are cut
+
     # Fake telemetry read by the agent's tools (logs, metrics, deploys; see app/tools/).
     telemetry_dir: Path = Path("data/fake_telemetry")
 

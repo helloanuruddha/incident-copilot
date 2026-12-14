@@ -14,8 +14,10 @@ LangGraph agent takes over this flow and adds tools (logs, metrics, deploys).
 import logging
 import time
 from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal, Protocol
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.answer import (
     Answer,
@@ -33,8 +35,19 @@ from app.retrieval.pipeline import RetrievalConfig, RetrievalPipeline, Retrieval
 from app.retrieval.query_plan import REFUSAL_MESSAGE, RoutedQuery, route_and_plan
 from app.retrieval.rerank import build_reranker
 from app.retrieval.routing import SemanticRouter
+from app.tools.base import ToolCallRecord
 
 logger = logging.getLogger(__name__)
+
+
+StopReason = Literal["done", "step_limit", "refused"]
+
+
+class AgentRunInfo(BaseModel):
+    """How an agent run went (absent for the Phase 2 pipeline)."""
+
+    steps: int  # rounds of tool calls
+    stopped: StopReason  # done: the model stopped calling tools; step_limit: we stopped it
 
 
 class AskResult(BaseModel):
@@ -43,9 +56,17 @@ class AskResult(BaseModel):
     question: str
     answer: Answer
     routed: RoutedQuery
-    retrieval: RetrievalResult | None  # None when the question was refused
+    retrieval: RetrievalResult | None  # Phase 2 pipeline only; None when refused or agent
+    tools_called: list[ToolCallRecord] = Field(default_factory=list)  # agent only
+    agent: AgentRunInfo | None = None  # agent only
     usage: UsageSummary
     latency_ms: float
+
+
+class Assistant(Protocol):
+    """What `/ask` needs: the Phase 2 `Copilot` or the agent."""
+
+    def ask(self, question: str) -> AskResult: ...
 
 
 class Copilot:
@@ -107,8 +128,17 @@ def _log(result: AskResult) -> None:
     )
 
 
-def build_copilot(settings: Settings, index: KnowledgeIndex) -> Copilot:
-    """The production copilot: OpenAI chat + embeddings over the opened index."""
+@dataclass(frozen=True)
+class Parts:
+    """The production building blocks shared by the Phase 2 copilot and the agent."""
+
+    llm: LLM
+    router: SemanticRouter | None
+    pipeline: RetrievalPipeline
+
+
+def build_parts(settings: Settings, index: KnowledgeIndex) -> Parts:
+    """OpenAI chat + embeddings, the semantic router and the retrieval pipeline."""
     embedder = openai_embedder(settings)
     llm = openai_llm(settings)
     router = (
@@ -123,11 +153,17 @@ def build_copilot(settings: Settings, index: KnowledgeIndex) -> Copilot:
         build_reranker(settings, llm),
         RetrievalConfig.from_settings(settings),
     )
+    return Parts(llm=llm, router=router, pipeline=pipeline)
+
+
+def build_copilot(settings: Settings, index: KnowledgeIndex) -> Copilot:
+    """The production Phase 2 copilot: OpenAI chat + embeddings over the opened index."""
+    parts = build_parts(settings, index)
     return Copilot(
-        llm,
-        pipeline,
+        parts.llm,
+        parts.pipeline,
         index.bm25.chunks,
-        router=router,
+        router=parts.router,
         rewrites=settings.query_rewrites,
         context=ContextConfig(
             window=settings.answer_context_window, max_words=settings.answer_context_max_words

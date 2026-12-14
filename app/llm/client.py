@@ -4,6 +4,7 @@ Pipeline steps (router, query plan, rerank, answer) depend on the small `LLM` in
 LangChain or OpenAI directly:
 
     plan = llm.structured(QueryPlan, messages, step="query_plan", usage=tracker)
+    reply = llm.with_tools(messages, tool_schemas, step="agent", usage=tracker)  # AIMessage
 
 - `OpenAILLM` (built by `openai_llm`) is the real one: LangChain `ChatOpenAI` with timeouts and
   retries from settings, and a `UsageCallback` on every call (tokens, latency, cost).
@@ -14,14 +15,14 @@ exponential backoff (and honours `Retry-After`); other errors (e.g. 400 bad requ
 fail at once. Whatever still fails is raised as `LLMError`, so callers handle one error type.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, Protocol, TypeVar
 
 import httpx
 import openai
 from langchain_core.exceptions import ModelError
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ValidationError
@@ -61,6 +62,18 @@ class LLM(Protocol):
         """Ask for a plain text reply."""
         ...
 
+    def with_tools(
+        self,
+        messages: Sequence[BaseMessage],
+        tools: Sequence[Mapping[str, Any]],
+        *,
+        step: str,
+        usage: UsageTracker | None = None,
+    ) -> AIMessage:
+        """Let the model call tools (OpenAI function schemas). The reply's `tool_calls` lists
+        the calls it wants; none means it is done. Our code runs the tools, never the model."""
+        ...
+
 
 class OpenAILLM:
     """`LLM` on top of a LangChain chat model (in production: `ChatOpenAI`)."""
@@ -98,6 +111,20 @@ class OpenAILLM:
         if not isinstance(content, str):
             raise LLMError(step, "reply has no text content")
         return content
+
+    def with_tools(
+        self,
+        messages: Sequence[BaseMessage],
+        tools: Sequence[Mapping[str, Any]],
+        *,
+        step: str,
+        usage: UsageTracker | None = None,
+    ) -> AIMessage:
+        runnable = self._chat_model.bind_tools([dict(t) for t in tools])
+        result = self._invoke(runnable, messages, step, usage)
+        if not isinstance(result, AIMessage):
+            raise LLMError(step, f"expected AIMessage, got {type(result).__name__}")
+        return result
 
     def _invoke(
         self, runnable: Any, messages: Sequence[BaseMessage], step: str, usage: UsageTracker | None

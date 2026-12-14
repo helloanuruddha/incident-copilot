@@ -29,6 +29,11 @@ class GetRecentDeploysOutput(ToolOutput):
     window: Window
     deploys: list[DeployInfo]  # newest first
 
+    def summary(self) -> str:
+        if not self.deploys:
+            return "no deploys"
+        return "; ".join(f"{d.service} {d.version} ({d.minutes_ago} min ago)" for d in self.deploys)
+
 
 class GetRecentDeploysTool(Tool[GetRecentDeploysInput, GetRecentDeploysOutput]):
     name = "get_recent_deploys"

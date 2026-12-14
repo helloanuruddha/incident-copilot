@@ -3,7 +3,7 @@
 from typing import Any
 
 from app.retrieval.pipeline import RetrievalPipeline
-from app.tools.base import Tool, ToolError, ToolInput, ToolOutput
+from app.tools.base import Tool, ToolCallRecord, ToolError, ToolInput, ToolOutput
 from app.tools.get_error_rate import GetErrorRateTool
 from app.tools.get_recent_deploys import GetRecentDeploysTool
 from app.tools.search_logs import SearchLogsTool
@@ -32,6 +32,7 @@ __all__ = [
     "FileTelemetrySource",
     "TelemetrySource",
     "Tool",
+    "ToolCallRecord",
     "ToolError",
     "ToolInput",
     "ToolOutput",

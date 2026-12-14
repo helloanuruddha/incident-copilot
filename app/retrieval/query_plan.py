@@ -109,7 +109,8 @@ class RoutedQuery(BaseModel):
     decision: RouteDecision | None  # None when the semantic router is switched off
     plan: QueryPlan | None  # None when refused by the router (no LLM call was made)
     refused: bool
-    refusal_reason: Literal["router", "query_plan"] | None = None
+    # router: semantic router (no LLM call); query_plan: Phase 2 plan call; agent: the agent
+    refusal_reason: Literal["router", "query_plan", "agent"] | None = None
     rewrites: list[str] = Field(default_factory=list)
     filters: MetadataFilter | None = None
 

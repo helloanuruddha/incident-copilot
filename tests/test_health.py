@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from app.agent import Agent
 from app.config import Settings, get_settings
 from app.copilot import Copilot
 from app.main import create_app, load_index
@@ -20,6 +21,7 @@ def make_settings(tmp_path: Path, **overrides: object) -> Settings:
         "chroma_dir": tmp_path / "index",
         "embedding_model": "fake-embedding",
         "embedding_dimensions": 64,
+        "telemetry_dir": DATA_DIR / "fake_telemetry",
     }
     return Settings(_env_file=None, **{**values, **overrides})  # type: ignore[arg-type]
 
@@ -44,15 +46,20 @@ def test_health_without_index(tmp_path: Path) -> None:
     }
 
 
-def test_startup_opens_the_index_and_builds_the_copilot(tmp_path: Path) -> None:
+@pytest.mark.parametrize(("agent_enabled", "expected"), [(True, Agent), (False, Copilot)])
+def test_startup_opens_the_index_and_builds_the_assistant(
+    tmp_path: Path, agent_enabled: bool, expected: type
+) -> None:
     # A dummy key: building the OpenAI clients makes no network call.
-    settings = make_settings(tmp_path, require_index=True, openai_api_key="sk-test")
+    settings = make_settings(
+        tmp_path, require_index=True, openai_api_key="sk-test", agent_enabled=agent_enabled
+    )
     build_index(load_documents(DATA_DIR), FakeEmbedder(dimensions=64), settings.chroma_dir)
 
     with client_for(settings) as client:
         assert client.get("/health").json()["index"] == "ready"
         assert client.app.state.index.store.count() > 0  # type: ignore[attr-defined]
-        assert isinstance(client.app.state.copilot, Copilot)  # type: ignore[attr-defined]
+        assert isinstance(client.app.state.copilot, expected)  # type: ignore[attr-defined]
 
 
 def test_without_openai_key_ask_is_disabled_locally(tmp_path: Path) -> None:

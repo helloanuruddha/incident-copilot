@@ -34,6 +34,8 @@ class SearchRunbooksInput(ToolInput):
 
 class Passage(ToolOutput):
     doc_id: str  # runbook file name or incident id
+    chunk_id: str
+    path: str  # e.g. "runbooks/checkout-5xx-errors.md"
     title: str
     doc_type: DocType
     service: str
@@ -44,6 +46,10 @@ class Passage(ToolOutput):
 class SearchRunbooksOutput(ToolOutput):
     passages: list[Passage]  # best first
     verdict: Verdict | None  # the reranker's view of the passages (None: not judged)
+
+    def summary(self) -> str:
+        found = "; ".join(f"{p.doc_id} > {p.section}" for p in self.passages) or "nothing"
+        return found + (f" (verdict: {self.verdict})" if self.verdict else "")
 
 
 def _cut(text: str, max_words: int) -> str:
@@ -75,6 +81,8 @@ class SearchRunbooksTool(Tool[SearchRunbooksInput, SearchRunbooksOutput]):
             passages=[
                 Passage(
                     doc_id=hit.chunk.doc_id,
+                    chunk_id=hit.chunk.chunk_id,
+                    path=hit.chunk.source,
                     title=hit.chunk.title,
                     doc_type=hit.chunk.doc_type,
                     service=hit.chunk.service,
