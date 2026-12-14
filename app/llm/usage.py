@@ -149,5 +149,5 @@ class UsageCallback(BaseCallbackHandler):
             call.latency_ms,
             cost,
             f" error={call.error}" if call.error else "",
-            extra={"llm_call": call.model_dump()},  # structured fields for JSON logging later
+            extra={"event": "llm_call", "llm_call": call.model_dump()},  # JSON log fields
         )

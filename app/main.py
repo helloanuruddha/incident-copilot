@@ -1,11 +1,12 @@
 """FastAPI application entrypoint."""
 
 import logging
-from collections.abc import AsyncIterator
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response
 from pydantic import BaseModel
 
 from app.agent import build_agent
@@ -13,6 +14,7 @@ from app.api.ask import router as ask_router
 from app.config import Settings, get_settings
 from app.copilot import Assistant, build_copilot
 from app.llm import LLMError
+from app.observability import configure_langsmith, configure_logging, trace, trace_id_from_headers
 from app.retrieval.embeddings import EmbeddingError, embedding_dimensions
 from app.retrieval.index import MANIFEST_FILE, KnowledgeIndex, KnowledgeIndexError, open_index
 
@@ -75,23 +77,14 @@ def load_copilot(settings: Settings, index: KnowledgeIndex | None) -> Assistant 
         return None
 
 
-def configure_logging(level: str) -> None:
-    """Send our `app.*` logs (LLM calls, /ask summaries) to stdout -> Cloud Logging.
-
-    uvicorn only sets up its own loggers. `basicConfig` does nothing if logging is already set
-    up (e.g. by pytest).
-    """
-    logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    logging.getLogger("app").setLevel(level)
-
-
 def create_app(settings: Settings | None = None, copilot: Assistant | None = None) -> FastAPI:
     """`copilot` lets tests pass one built with fakes; by default it is built at startup."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         current = settings or get_settings()
-        configure_logging(current.log_level)
+        configure_logging(current.log_level, current.log_format)
+        configure_langsmith(current)
         app.state.index = load_index(current)
         app.state.copilot = copilot or load_copilot(current, app.state.index)
         yield
@@ -100,6 +93,38 @@ def create_app(settings: Settings | None = None, copilot: Assistant | None = Non
     app.state.index = None
     app.state.copilot = None
     app.include_router(ask_router)
+
+    @app.middleware("http")
+    async def trace_requests(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """One trace id per request (in every log line and the X-Trace-Id header) and one
+        summary line with status and latency."""
+        started = time.perf_counter()
+        with trace(trace_id_from_headers(request.headers)) as trace_id:
+            response = await call_next(request)
+            latency_ms = round((time.perf_counter() - started) * 1000, 1)
+            response.headers["X-Trace-Id"] = trace_id
+            # Health checks are frequent and boring: debug level.
+            level = logging.DEBUG if request.url.path == "/health" else logging.INFO
+            logger.log(
+                level,
+                "request %s %s status=%d latency_ms=%.1f",
+                request.method,
+                request.url.path,
+                response.status_code,
+                latency_ms,
+                extra={
+                    "event": "request",
+                    "http": {
+                        "method": request.method,
+                        "path": request.url.path,
+                        "status": response.status_code,
+                        "latency_ms": latency_ms,
+                    },
+                },
+            )
+            return response
 
     @app.get("/health", response_model=HealthResponse)
     def health(

@@ -29,6 +29,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.config import Settings
 from app.llm.usage import UsageCallback, UsageTracker
+from app.observability.tracing import current_trace_id
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -132,6 +133,7 @@ class OpenAILLM:
         config = RunnableConfig(
             callbacks=[UsageCallback(step, self._model, usage)],
             run_name=step,  # shows up as the step name in LangSmith traces
+            metadata={"trace_id": current_trace_id()},  # find a request's runs in LangSmith
         )
         try:
             return runnable.invoke(list(messages), config=config)

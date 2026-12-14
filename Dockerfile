@@ -33,6 +33,7 @@ USER appuser
 
 # REQUIRE_INDEX makes startup fail if the index is missing.
 ENV ENVIRONMENT=cloud \
+    LOG_FORMAT=json \
     PORT=8080 \
     CHROMA_DIR=/app/chroma_db \
     REQUIRE_INDEX=true

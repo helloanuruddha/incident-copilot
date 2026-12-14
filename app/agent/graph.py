@@ -40,8 +40,9 @@ from app.agent.evidence import collect_evidence, cut, format_documents
 from app.agent.prompts import OUT_OF_SCOPE, agent_messages, answer_messages
 from app.answer import Answer, AnswerDraft, not_enough_information
 from app.answer.generate import check_answer
-from app.copilot import AgentRunInfo, AskResult, StopReason
+from app.copilot import AgentRunInfo, AskResult, StopReason, ask_log_fields
 from app.llm import LLM, UsageTracker
+from app.observability.tracing import ensure_trace
 from app.retrieval.query_plan import REFUSAL_MESSAGE, RoutedQuery
 from app.retrieval.routing import RouteDecision, SemanticRouter
 from app.tools import AnyTool
@@ -111,6 +112,10 @@ class Agent:
         return graph.compile()
 
     def ask(self, question: str) -> AskResult:
+        with ensure_trace() as trace_id:
+            return self._ask(question, trace_id)
+
+    def _ask(self, question: str, trace_id: str) -> AskResult:
         started = time.perf_counter()
         usage = UsageTracker()
         state: AgentState = {
@@ -126,6 +131,8 @@ class Agent:
             state,
             config={
                 "configurable": {"usage": usage},
+                "run_name": "incident_agent",  # LangSmith: one trace per question
+                "metadata": {"trace_id": trace_id},
                 # Each round is 2 graph steps (agent + tools); the cap ends the loop well before.
                 "recursion_limit": 2 * self._max_steps + 10,
             },
@@ -137,6 +144,7 @@ class Agent:
             refused_by = "agent" if final["messages"] else "router"
         result = AskResult(
             question=question,
+            trace_id=trace_id,
             answer=answer,
             routed=RoutedQuery(
                 question=question,
@@ -250,7 +258,7 @@ class Agent:
             record.ok,
             record.latency_ms,
             record.summary,
-            extra={"tool": record.model_dump(exclude={"output"})},
+            extra={"event": "tool_call", "tool_call": record.model_dump(exclude={"output"})},
         )
         return record
 
@@ -313,5 +321,5 @@ def _log(result: AskResult) -> None:
         result.usage.llm_calls,
         result.latency_ms,
         "unknown" if cost is None else f"{cost:.6f}",
-        extra={"ask": {"status": result.answer.status, "latency_ms": result.latency_ms}},
+        extra={"event": "ask", "ask": ask_log_fields(result, mode="agent")},
     )
