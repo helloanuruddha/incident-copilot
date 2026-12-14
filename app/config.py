@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     # If true, startup fails when there is no index (cloud). Locally the app starts without one.
     require_index: bool = False
 
+    # Fake telemetry read by the agent's tools (logs, metrics, deploys; see app/tools/).
+    telemetry_dir: Path = Path("data/fake_telemetry")
+
 
 @lru_cache
 def get_settings() -> Settings:

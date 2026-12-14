@@ -26,6 +26,8 @@ COPY app ./app
 # the folder) even when we only search. Each container writes to its own copy-on-write layer,
 # so containers never affect each other or the image.
 COPY --chown=appuser:appuser chroma_db ./chroma_db
+# Fake logs, metrics and deploys for the agent's tools (committed, read-only).
+COPY data/fake_telemetry ./data/fake_telemetry
 
 USER appuser
 
