@@ -28,6 +28,7 @@ from app.answer import (
 )
 from app.config import Settings
 from app.llm import LLM, UsageSummary, UsageTracker, openai_llm
+from app.observability.tracing import ensure_trace
 from app.retrieval.chunking import Chunk
 from app.retrieval.embeddings import openai_embedder
 from app.retrieval.index import KnowledgeIndex
@@ -54,6 +55,7 @@ class AskResult(BaseModel):
     """The answer plus everything needed to explain (and evaluate) how it was made."""
 
     question: str
+    trace_id: str  # the request's trace id: every log line of this question carries it
     answer: Answer
     routed: RoutedQuery
     retrieval: RetrievalResult | None  # Phase 2 pipeline only; None when refused or agent
@@ -87,6 +89,10 @@ class Copilot:
         self._context = context or ContextConfig()
 
     def ask(self, question: str) -> AskResult:
+        with ensure_trace() as trace_id:
+            return self._ask(question, trace_id)
+
+    def _ask(self, question: str, trace_id: str) -> AskResult:
         started = time.perf_counter()
         usage = UsageTracker()
         routed = route_and_plan(question, self._llm, self._router, self._rewrites, usage)
@@ -104,6 +110,7 @@ class Copilot:
 
         result = AskResult(
             question=question,
+            trace_id=trace_id,
             answer=answer,
             routed=routed,
             retrieval=retrieval,
@@ -124,7 +131,7 @@ def _log(result: AskResult) -> None:
         result.usage.llm_calls,
         result.latency_ms,
         "unknown" if cost is None else f"{cost:.6f}",
-        extra={"ask": {"status": result.answer.status, "latency_ms": result.latency_ms}},
+        extra={"event": "ask", "ask": ask_log_fields(result, mode="pipeline")},
     )
 
 
@@ -135,6 +142,23 @@ class Parts:
     llm: LLM
     router: SemanticRouter | None
     pipeline: RetrievalPipeline
+
+
+def ask_log_fields(result: AskResult, mode: Literal["pipeline", "agent"]) -> dict[str, object]:
+    """The structured summary of one question for the JSON logs (latency and cost per request)."""
+    return {
+        "mode": mode,
+        "status": result.answer.status,
+        "confidence": result.answer.confidence,
+        "steps": result.agent.steps if result.agent else None,
+        "stopped": result.agent.stopped if result.agent else None,
+        "tools": [r.name for r in result.tools_called],
+        "llm_calls": result.usage.llm_calls,
+        "input_tokens": result.usage.input_tokens,
+        "output_tokens": result.usage.output_tokens,
+        "cost_usd": result.usage.cost_usd,
+        "latency_ms": result.latency_ms,
+    }
 
 
 def build_parts(settings: Settings, index: KnowledgeIndex) -> Parts:

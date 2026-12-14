@@ -56,6 +56,7 @@ class ToolCallInfo(BaseModel):
 
 class AskResponse(Answer):
     question: str
+    trace_id: str  # search the logs for this id to see every model and tool call
     routing: RoutingInfo
     retrieval: RetrievalInfo | None  # Phase 2 pipeline only; None when refused or agent
     tools_called: list[ToolCallInfo]  # agent only; empty for the Phase 2 pipeline
@@ -71,6 +72,7 @@ class AskResponse(Answer):
             **result.answer.model_dump(exclude={"sources"}),
             sources=result.answer.sources,
             question=result.question,
+            trace_id=result.trace_id,
             routing=RoutingInfo(
                 route=decision.route if decision else None,
                 scores=decision.scores if decision else None,

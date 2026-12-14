@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     app_name: str = "incident-copilot"
     environment: Literal["local", "test", "cloud"] = "local"
     log_level: str = "INFO"
+    # json on Cloud Run (Cloud Logging parses it; set in the Dockerfile), text locally.
+    log_format: Literal["text", "json"] = "text"
+    # Optional LangSmith tracing of every model call and agent step (app/observability).
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = "incident-copilot"
     # Set at deploy time (e.g. the git SHA) so /health shows what is running.
     app_version: str = "dev"
 
