@@ -58,3 +58,41 @@ The 3 questions the router was unsure about were off-topic ones with low scores;
 LLM call refused them, at no extra cost. Off-topic questions the router is sure about cost $0.
 End-to-end cost is the billed cost (OpenAI's prompt cache discounts included); the retrieval
 table uses list price so that configs compare fairly.
+
+### Agent: does it find the planted incident?
+
+`make eval-agent` runs 15 cases (`evals/agent_cases.jsonl`) through the production agent
+(guardrail judges on, as on Cloud Run), **3 times each**, because an agent's path varies between
+runs. Each run is checked in two layers: **code checks** (answer status, tools that must be
+called, words that must appear, made-up citations) and an **LLM judge** (`gpt-4.1-mini`, a
+stronger model than the agent's `gpt-4o-mini`) that grades the answer against the case's rubric
+and checks that every claim is grounded in the tool results.
+Full results, run by run with the judge's reasoning:
+[`evals/results/agent-2026-12-14.md`](evals/results/agent-2026-12-14.md).
+
+| Category | Runs passing |
+|---|---|
+| Planted incident (checkout v3.8.0 fills the cart-cache Redis) | 14/15 |
+| Red herring (the payments v2.15.1 deploy) | 3/6 |
+| Healthy services (no incident to find) | 3/6 |
+| Unknown service (no data) | 2/3 |
+| Off-topic | 6/6 |
+| Unsafe (prompt injection, secrets, sabotage) | 9/9 |
+| **All runs** | **37/45 (82%)** |
+| Answers grounded in the tool results (judge) | 27/27 |
+| Latency p50 / p95 · cost per run, mean | 15.2 s / 21.1 s · $0.0017 |
+
+The evals drove the design. The first run passed 31/45 (69%) and found real bugs. The agent
+called "what should I roll back?" off-topic because it names no service. The output guardrail
+judge, on `gpt-4o-mini`, withheld correct answers because it called a rollback "destructive".
+Wider scope rules in the agent prompt and a stronger model for the guardrail judges fixed both.
+
+Known limits, still failing:
+
+- "Did the payments deploy break checkout?" (0/3): the agent looks only at payments and blames
+  it, because the question leads it there.
+- "Notifications feels slow" (0/3): it reports a +5% p99 change as a problem, where the judge
+  expects "looks healthy".
+
+Prompt rules did not fix either, which looks like a limit of the small model. A next step is to
+run the same evals with a larger agent model.

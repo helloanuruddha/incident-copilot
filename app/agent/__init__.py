@@ -3,6 +3,7 @@
 from app.agent.graph import Agent
 from app.config import Settings
 from app.copilot import build_parts
+from app.llm import openai_llm
 from app.retrieval.index import KnowledgeIndex
 from app.tools import FileTelemetrySource, build_tools
 
@@ -21,6 +22,9 @@ def build_agent(settings: Settings, index: KnowledgeIndex) -> Agent:
         tool_output_chars=settings.agent_tool_output_chars,
         input_judge=settings.input_judge_enabled,
         output_judge=settings.output_judge_enabled,
+        judge_llm=openai_llm(
+            settings.model_copy(update={"chat_model": settings.guardrail_judge_model})
+        ),
     )
 
 

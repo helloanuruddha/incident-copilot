@@ -287,7 +287,7 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 - [x] Guardrails: validate input, never execute anything; extend the Phase 2 router's
       out-of-scope refusal to the agent (e.g. prompt-injection in retrieved text or tool output)
 - [x] Response includes `tools_called[]`
-- [ ] Add agent cases to the eval set (does it find the planted incident?)
+- [x] Add agent cases to the eval set (does it find the planted incident?)
 - [ ] Stretch (only if time allows): live errors. Tools read telemetry through a
       `TelemetrySource` interface (files now, like `VectorStore`); add a protected
       `POST /simulate/{scenario}` endpoint (`oom`, `rate_limit`, `pool_timeout`, `all`) that writes

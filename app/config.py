@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     # The free regex guardrails and secret redaction are always on.
     input_judge_enabled: bool = False
     output_judge_enabled: bool = False
+    # The judges use a stronger model than the agent: with gpt-4o-mini the output judge
+    # withheld correct answers (it called a rollback "destructive"; see the agent evals).
+    guardrail_judge_model: str = "gpt-4.1-mini"
 
     # Fake telemetry read by the agent's tools (logs, metrics, deploys; see app/tools/).
     telemetry_dir: Path = Path("data/fake_telemetry")
