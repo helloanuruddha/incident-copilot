@@ -297,8 +297,8 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 ### Phase 4: polish and present
 
 - [x] Minimal UI: static HTML page at `/` (answer, sources, tools called, latency, cost) + CLI
-- [ ] README: problem, architecture diagram, how to run, design decisions, eval results, limitations
-- [ ] `docs/decisions.md`: 4–5 short notes (Chroma baked into the image vs pgvector/Cloud SQL,
+- [x] README: problem, architecture diagram, how to run, design decisions, eval results, limitations
+- [x] `docs/decisions.md`: 4–5 short notes (Chroma baked into the image vs pgvector/Cloud SQL,
       own RAG vs LangChain retrievers, agent vs fixed pipeline, index built in CI, etc.)
 - [ ] Stretch (only if time allows): `PgVectorStore` implementation + docker-compose for local Postgres
 - [ ] Record a 3–5 minute demo video
@@ -306,10 +306,10 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 
 ## Definition of done
 
-- [ ] Live Cloud Run URL answers a question about the planted incident correctly
-- [ ] Unit tests for retrieval, every tool and the agent's step limit; CI green on `main`
-- [ ] Eval results in the README: retrieval hit rate and number of agent cases passing
-- [ ] Every response shows its sources and the tools it called
+- [x] Live Cloud Run URL answers a question about the planted incident correctly
+- [x] Unit tests for retrieval, every tool and the agent's step limit; CI green on `main`
+- [x] Eval results in the README: retrieval hit rate and number of agent cases passing
+- [x] Every response shows its sources and the tools it called
 - [ ] Latency and cost per request visible in the logs
-- [ ] README explains the architecture, trade-offs and known limitations honestly
+- [x] README explains the architecture, trade-offs and known limitations honestly
 - [ ] I can explain any part of it in 2 minutes without looking at the code
