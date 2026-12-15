@@ -296,7 +296,7 @@ See "RAG design (Phase 2)" above. One PR per item, each branched from `main`.
 
 ### Phase 4: polish and present
 
-- [ ] Minimal UI: static HTML page at `/` (answer, sources, tools called, latency, cost) + CLI
+- [x] Minimal UI: static HTML page at `/` (answer, sources, tools called, latency, cost) + CLI
 - [ ] README: problem, architecture diagram, how to run, design decisions, eval results, limitations
 - [ ] `docs/decisions.md`: 4–5 short notes (Chroma baked into the image vs pgvector/Cloud SQL,
       own RAG vs LangChain retrievers, agent vs fixed pipeline, index built in CI, etc.)
