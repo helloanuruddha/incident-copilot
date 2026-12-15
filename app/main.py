@@ -4,9 +4,11 @@ import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app.agent import build_agent
@@ -19,6 +21,8 @@ from app.retrieval.embeddings import EmbeddingError, embedding_dimensions
 from app.retrieval.index import MANIFEST_FILE, KnowledgeIndex, KnowledgeIndexError, open_index
 
 logger = logging.getLogger(__name__)
+
+INDEX_HTML = Path(__file__).parent / "static" / "index.html"
 
 
 class HealthResponse(BaseModel):
@@ -125,6 +129,11 @@ def create_app(settings: Settings | None = None, copilot: Assistant | None = Non
                 },
             )
             return response
+
+    @app.get("/", include_in_schema=False)
+    def home() -> FileResponse:
+        """The web page: one static file, it calls `POST /ask` from the browser."""
+        return FileResponse(INDEX_HTML, media_type="text/html")
 
     @app.get("/health", response_model=HealthResponse)
     def health(
