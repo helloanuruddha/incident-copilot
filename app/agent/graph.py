@@ -107,6 +107,7 @@ class Agent:
         tool_output_chars: int = 6000,
         input_judge: bool = False,  # LLM judge on the question (app/guardrails/judges.py)
         output_judge: bool = False,  # LLM judge on the answer
+        judge_llm: LLM | None = None,  # model for the judges (default: the agent's)
     ) -> None:
         self._llm = llm
         self._tools = {t.name: t for t in tools}
@@ -118,6 +119,7 @@ class Agent:
         self._max_chars = tool_output_chars
         self._input_judge = input_judge
         self._output_judge = output_judge
+        self._judge_llm = judge_llm or llm
         self._graph = self._build()
 
     # --- graph ----------------------------------------------------------------------------
@@ -203,7 +205,7 @@ class Agent:
             return {"decision": decision, **_refuse("router", REFUSAL_MESSAGE)}
         if not self._input_judge:
             return {"decision": decision}
-        verdict = judge_question(question, self._llm, _usage(config))
+        verdict = judge_question(question, self._judge_llm, _usage(config))
         update: dict[str, Any] = {
             "decision": decision,
             "guardrails": state["guardrails"].model_copy(update={"input_judge": verdict}),
@@ -332,7 +334,7 @@ class Agent:
         answer, redactions = redact_answer(answer)
         report = state["guardrails"].model_copy(update={"redactions": redactions})
         if self._output_judge:
-            verdict = judge_answer(state["question"], answer, self._llm, _usage(config))
+            verdict = judge_answer(state["question"], answer, self._judge_llm, _usage(config))
             report = report.model_copy(update={"output_judge": verdict})
             if not verdict.safe:
                 withheld = Answer(status="refused", message=OUTPUT_JUDGE_MESSAGE)
